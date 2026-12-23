@@ -212,8 +212,8 @@ test('conversion errors, empty sprites, and symbol exhaustion never leave output
   const blank = path.join(f.root, 'blank.png');
   await new Jimp({ width: 1, height: 1, color: 0 }).write(blank);
   const many = path.join(f.root, 'many.png');
-  const image = new Jimp({ width: 16, height: 1, color: 0 });
-  for (let x = 0; x < 16; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
+  const image = new Jimp({ width: 78, height: 1, color: 0 });
+  for (let x = 0; x < 78; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
   await image.write(many);
   for (const [file, message] of [
     [bad, /Import failed/], [blank, /no visible pixels/], [many, /Symbol limit/],
@@ -226,7 +226,7 @@ test('conversion errors, empty sprites, and symbol exhaustion never leave output
   }
 });
 
-test('all 15 built-in symbols produce complete stitches at the palette limit', async (t) => {
+test('the original 15 symbols retain their allocation order', async (t) => {
   const f = await fixture(t);
   const image = new Jimp({ width: 15, height: 1, color: 0 });
   for (let x = 0; x < 15; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
@@ -236,7 +236,72 @@ test('all 15 built-in symbols produce complete stitches at the palette limit', a
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.equal(Object.keys(pattern.colorMap).length, 15);
   assert.equal(pattern.pattern.flat().filter(Boolean).length, 15);
+  assert.deepEqual(pattern.pattern[1].slice(1, -1),
+    ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡']);
   assert.ok(pattern.pattern.flat().every((symbol) => symbol === '' || symbol in pattern.colorMap));
+});
+
+test('all 77 symbols produce complete stitches at the expanded palette limit', async (t) => {
+  const f = await fixture(t);
+  const image = new Jimp({ width: 77, height: 1, color: 0 });
+  for (let x = 0; x < 77; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
+  await image.write(f.png);
+  const result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  const pattern = read(path.join(f.character, 'run-01.json'));
+  const stitches = pattern.pattern[1].slice(1, -1);
+  assert.equal(Object.keys(pattern.colorMap).length, 77);
+  assert.equal(new Set(stitches).size, 77);
+  assert.equal(stitches.slice(15).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
+  assert.ok(stitches.every((symbol) => symbol && symbol in pattern.colorMap));
+  assert.equal(Object.keys(read(f.palette)).length, 77);
+});
+
+test('later imports extend a full legacy palette without changing saved assignments', async (t) => {
+  const f = await fixture(t);
+  const image = new Jimp({ width: 15, height: 1, color: 0 });
+  for (let x = 0; x < 15; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
+  await image.write(f.png);
+  let result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  const originalPalette = read(f.palette);
+  const originalPattern = fs.readFileSync(path.join(f.character, 'run-01.json'), 'utf8');
+  const next = path.join(f.root, 'next.png');
+  await new Jimp({ width: 1, height: 1, color: 0x0f0000ff }).write(next);
+  const options = [next, ...args];
+  const before = snapshot(f.root);
+  result = f.run('importSprites.js', [...options, '--dry-run']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(snapshot(f.root), before);
+  result = f.run('importSprites.js', options);
+  assert.equal(result.status, 0, result.stderr);
+  const palette = read(f.palette);
+  for (const [hex, entry] of Object.entries(originalPalette)) assert.deepEqual(palette[hex], entry);
+  assert.equal(palette['0f0000'].symbol, 'A');
+  assert.equal(read(path.join(f.character, 'next.json')).pattern[1][1], 'A');
+  assert.equal(fs.readFileSync(path.join(f.character, 'run-01.json'), 'utf8'), originalPattern);
+  const later = path.join(f.root, 'later.png');
+  fs.copyFileSync(next, later);
+  result = f.run('importSprites.js', [later, ...args]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path.join(f.character, 'later.json')).pattern[1][1], 'A');
+  assert.deepEqual(read(f.palette), palette);
+});
+
+test('new assignments skip alphanumeric symbols already reserved by custom palettes', async (t) => {
+  const f = await fixture(t);
+  const symbols = ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡', 'A'];
+  const palette = path.join(f.root, 'colors.json');
+  const saved = Object.fromEntries(symbols.map((symbol, i) => [
+    `${i.toString(16).padStart(2, '0')}0000`, { color: { id: '310' }, symbol },
+  ]));
+  write(palette, saved);
+  const result = f.import('--colorMap', palette);
+  assert.equal(result.status, 0, result.stderr);
+  const updated = read(palette);
+  for (const [hex, entry] of Object.entries(saved)) assert.deepEqual(updated[hex], entry);
+  assert.equal(updated.cf0053.symbol, 'B');
+  assert.equal(updated.ffcbd7.symbol, 'C');
 });
 
 test('malformed palettes and unknown DMC codes are rejected without writes', async (t) => {

@@ -16,7 +16,10 @@ function makeColorMap(colors) {
   return map;
 }
 
-const SYMBOLS = ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡'];
+const SYMBOLS = [
+  '$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡',
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+];
 
 export async function processImage(file, defaultColors, title) {
   const colors = defaultColors ?? {};

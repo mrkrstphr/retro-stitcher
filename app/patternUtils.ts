@@ -22,17 +22,19 @@ export function flossList(pattern: Pattern, colors: ColorMap): FlossEntry[] {
       if (symbol) counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
     }
   }
-  return Object.entries(pattern.colorMap).map(([symbol, id]) => {
-    const hex = colors[id]?.hex.trim() ?? '#ff00ff';
-    return {
-      symbol,
-      id,
-      name: colors[id]?.name ?? 'Unknown color',
-      hex,
-      text: getTextColor(hex),
-      count: counts.get(symbol) ?? 0,
-    };
-  });
+  return Object.entries(pattern.colorMap)
+    .filter(([symbol]) => counts.has(symbol))
+    .map(([symbol, id]) => {
+      const hex = colors[id]?.hex.trim() ?? '#ff00ff';
+      return {
+        symbol,
+        id,
+        name: colors[id]?.name ?? 'Unknown color',
+        hex,
+        text: getTextColor(hex),
+        count: counts.get(symbol) ?? 0,
+      };
+    });
 }
 
 /** Splits a row into runs of the same symbol so long stretches draw as one rectangle. */

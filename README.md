@@ -57,8 +57,10 @@ whole image batch and generates artwork before changing project files, and
 restores files if a later write or catalog generation fails. Dry runs use
 temporary files only. Concurrent imports into the same character are not supported.
 
-The converter has 15 built-in symbols. Keep the combined source palette within
-that limit (fully transparent pixels do not count). An empty image, malformed
+The converter has 77 built-in symbols: the original 15 glyphs, followed by
+uppercase letters, lowercase letters, and digits. Existing saved assignments
+are preserved. Keep the combined source palette within that limit (fully
+transparent pixels do not count). An empty image, malformed
 palette, conflicting symbol assignments, or exhausted symbol pool fails the
 import instead of producing an incomplete pattern.
 
