@@ -14,7 +14,7 @@ export type PatternGridProps = {
   highlight: string | null;
   hover: Cell | null;
   onHover: (cell: Cell | null) => void;
-  onPick: (symbol: string | null) => void;
+  onPick?: (symbol: string | null) => void;
 };
 
 const DIM = 0.15;
@@ -193,10 +193,12 @@ export default function PatternGrid({
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={`${pattern.title}: ${cols} by ${rows} stitch chart`}
-      className="block max-w-none cursor-crosshair select-none text-slate-500 dark:text-slate-400 print:h-auto print:max-h-[85vh] print:w-full print:text-slate-700"
+      className="block max-w-none select-none text-slate-500 dark:text-slate-400 print:h-auto print:max-h-[85vh] print:w-full print:text-slate-700"
+      style={{ cursor: onPick ? 'crosshair' : 'inherit' }}
       onPointerMove={(e) => onHover(locate(e))}
       onPointerLeave={() => onHover(null)}
       onClick={(e) => {
+        if (!onPick) return;
         const at = locate(e);
         const symbol = at ? pattern.pattern[at.r][at.c] : '';
         onPick(symbol && symbol in pattern.colorMap ? symbol : null);
