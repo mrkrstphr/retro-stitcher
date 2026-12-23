@@ -91,9 +91,6 @@ async function main() {
     const slug = slugify(name);
     if (!slug || slug === 'index') throw new Error(`Invalid sprite filename: ${input}`);
     const output = path.join(characterDir, `${slug}.json`);
-    if (fs.existsSync(output) || indexes[3].patterns.includes(`${slug}.json`)) {
-      throw new Error(`Refusing to overwrite existing pattern: ${output}`);
-    }
     return { file, output, slug, title: argv.title ?? displayTitle(name) };
   });
   if (new Set(variants.map((v) => v.output)).size !== variants.length) {
@@ -107,7 +104,8 @@ async function main() {
       throw new Error(`Sprite contains no visible pixels: ${variant.file}`);
     }
     plan(variant.output, json(pattern));
-    indexes[3].patterns.push(`${variant.slug}.json`);
+    const patternFile = `${variant.slug}.json`;
+    if (!indexes[3].patterns.includes(patternFile)) indexes[3].patterns.push(patternFile);
   }
   for (let i = 0; i < 3; i++) {
     const file = `${ids[i]}/index.json`;

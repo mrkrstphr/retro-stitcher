@@ -160,14 +160,35 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
-test('repeat imports fail without changing any files', async (t) => {
+test('re-imports replace patterns without duplicating the index entry or losing metadata', async (t) => {
   const f = await fixture(t);
   assert.equal(f.import().status, 0);
-  const before = snapshot(f.root);
-  const result = f.import();
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Refusing to overwrite/);
-  assert.deepEqual(snapshot(f.root), before);
+  const gameIndex = path.join(f.character, '../index.json');
+  const characterIndex = path.join(f.character, 'index.json');
+  const game = read(gameIndex);
+  game.notes = 'Keep this game metadata';
+  game.items[0].category = 'Hero';
+  write(gameIndex, game);
+  const character = read(characterIndex);
+  character.notes = 'Keep this character metadata';
+  write(characterIndex, character);
+
+  const preview = path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg');
+  const originalPreview = fs.readFileSync(preview, 'utf8');
+  await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(f.png);
+  const result = f.import('--title', 'Updated Run');
+  assert.equal(result.status, 0, result.stderr);
+
+  const pattern = read(path.join(f.character, 'run-01.json'));
+  assert.equal(pattern.title, 'Updated Run');
+  assert.deepEqual(pattern.pattern, [['', '', ''], ['', '★', ''], ['', '', '']]);
+  assert.deepEqual(read(characterIndex).patterns, ['run-01.json']);
+  assert.equal(read(characterIndex).notes, 'Keep this character metadata');
+  assert.equal(read(gameIndex).notes, 'Keep this game metadata');
+  assert.equal(read(gameIndex).items[0].category, 'Hero');
+  assert.equal(read(path.join(f.root, 'public/catalog.json'))
+    .systems[0].games[0].characters[0].variants[0].title, 'Updated Run');
+  assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
 test('custom palettes retain chosen symbols and DMC assignments', async (t) => {

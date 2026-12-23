@@ -51,11 +51,12 @@ When importing into an older character without a saved default palette, this
 option must point to its original palette to preserve symbol assignments.
 Keep the palette with the source images in version control.
 
-The importer refuses to overwrite existing patterns or import duplicate
-filenames. Rename the input if it represents a new variant. It validates the
-whole image batch and generates artwork before changing project files, and
-restores files if a later write or catalog generation fails. Dry runs use
-temporary files only. Concurrent imports into the same character are not supported.
+Re-importing a filename replaces that pattern without adding a duplicate index
+entry. Different filenames create new variants; duplicate filenames within one
+batch are rejected. The importer validates the whole image batch and generates
+artwork before changing project files, and restores files if a later write or
+catalog generation fails. Dry runs use temporary files only. Concurrent imports
+into the same character are not supported.
 
 The converter has 77 built-in symbols: the original 15 glyphs, followed by
 uppercase letters, lowercase letters, and digits. Existing saved assignments
