@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+import { Jimp } from 'jimp';
+import { processImage } from './lib/processImage.js';
+
+const repo = path.resolve(import.meta.dirname, '..');
+const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value));
+const args = ['--system', 'test-system', '--game', 'test-game', '--character', 'pixel-guy'];
+
+async function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-import-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'public'));
+  fs.copyFileSync(path.join(repo, 'public/dmc.json'), path.join(root, 'public/dmc.json'));
+  const image = new Jimp({ width: 3, height: 1, color: 0 });
+  image.setPixelColor(0xcf0053ff, 0, 0);
+  image.setPixelColor(0x12345600, 1, 0);
+  image.setPixelColor(0xffcbd7ff, 2, 0);
+  const png = path.join(root, 'Run 01.png');
+  await image.write(png);
+  const run = (script, options) => spawnSync(process.execPath, [
+    path.join(repo, 'bin', script), ...options,
+  ], { cwd: root, encoding: 'utf8', timeout: 15000 });
+  const character = path.join(root, 'public/patterns/test-system/test-game/pixel-guy');
+  const palette = path.join(root, 'raw/test-system/test-game/pixel-guy/colormap.json');
+  return {
+    root, png, character, palette, run,
+    import: (...extra) => run('importSprites.js', [png, ...args, ...extra]),
+  };
+}
+
+function snapshot(root) {
+  const files = {};
+  function visit(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) visit(file);
+      else files[path.relative(root, file)] = fs.readFileSync(file).toString('base64');
+    }
+  }
+  visit(root);
+  return files;
+}
+
+test('imports through the CLI with correct stitches, indexes, artwork, and catalog', async (t) => {
+  const f = await fixture(t);
+  const result = f.import('--game-title', 'Test Game', '--title', 'Running');
+  assert.equal(result.status, 0, result.stderr);
+  const pattern = read(path.join(f.character, 'run-01.json'));
+  assert.deepEqual(pattern, {
+    title: 'Running',
+    colorMap: { $: '150', '=': '151' },
+    pattern: [
+      ['', '', '', '', ''],
+      ['', '$', '', '=', ''],
+      ['', '', '', '', ''],
+    ],
+  });
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, ['run-01.json']);
+  const catalog = read(path.join(f.root, 'public/catalog.json'));
+  const game = catalog.systems[0].games[0];
+  assert.equal(game.title, 'Test Game');
+  const character = game.characters[0];
+  assert.deepEqual(character.variants[0], {
+    file: 'run-01.json', slug: 'run-01', title: 'Running',
+    width: 5, height: 3, stitches: 2, colors: 2,
+  });
+  assert.equal(character.preview, 'previews/test-system/test-game/pixel-guy.svg');
+  const preview = fs.readFileSync(path.join(f.root, 'public', character.preview), 'utf8');
+  assert.match(preview, /fill="#cf0053"/);
+  assert.match(preview, /public\/patterns\/test-system\/test-game\/pixel-guy\/run-01.json/);
+  assert.ok(fs.existsSync(path.join(f.root, 'public', character.render)));
+  assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
+});
+
+test('dry run validates actual images and leaves project files untouched', async (t) => {
+  const f = await fixture(t);
+  const before = snapshot(f.root);
+  const result = f.import('--dry-run');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /no project files written/);
+  assert.deepEqual(snapshot(f.root), before);
+});
+
+test('batch and later imports reuse symbols and preserve existing artwork and metadata', async (t) => {
+  const f = await fixture(t);
+  const second = path.join(f.root, 'Jump.png');
+  const image = new Jimp({ width: 1, height: 1, color: 0xffcbd7ff });
+  await image.write(second);
+  let result = f.run('importSprites.js', [f.png, second, ...args]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path.join(f.character, 'jump.json')).pattern[1][1], '=');
+  const gameIndex = path.join(f.character, '../index.json');
+  const index = read(gameIndex);
+  index.notes = 'Keep this metadata';
+  write(gameIndex, index);
+  const preview = path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg');
+  const originalPreview = fs.readFileSync(preview, 'utf8');
+  const third = path.join(f.root, 'Celebrate.png');
+  image.setPixelColor(0x000000ff, 0, 0);
+  await image.write(third);
+  result = f.run('importSprites.js', [third, ...args]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path.join(f.character, 'celebrate.json')).pattern[1][1], '★');
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns,
+    ['run-01.json', 'jump.json', 'celebrate.json']);
+  assert.equal(read(gameIndex).notes, 'Keep this metadata');
+  assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
+});
+
+test('repeat imports fail without changing any files', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.import().status, 0);
+  const before = snapshot(f.root);
+  const result = f.import();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Refusing to overwrite/);
+  assert.deepEqual(snapshot(f.root), before);
+});
+
+test('custom palettes retain chosen symbols and DMC assignments', async (t) => {
+  const f = await fixture(t);
+  const palette = path.join(f.root, 'colors.json');
+  write(palette, { cf0053: { color: { id: '310' }, symbol: '@' } });
+  const result = f.import('--colorMap', palette);
+  assert.equal(result.status, 0, result.stderr);
+  const pattern = read(path.join(f.character, 'run-01.json'));
+  assert.equal(pattern.pattern[1][1], '@');
+  assert.equal(pattern.colorMap['@'], '310');
+  assert.ok(read(palette).ffcbd7);
+  assert.ok(!fs.existsSync(f.palette));
+});
+
+test('palette generation and legacy conversion emit parseable JSON', async (t) => {
+  const f = await fixture(t);
+  const generated = f.run('generateColorMap.js', [f.png]);
+  assert.equal(generated.status, 0, generated.stderr);
+  const palette = path.join(f.root, 'colors.json');
+  fs.writeFileSync(palette, generated.stdout);
+  assert.equal(Object.keys(read(palette)).length, 2);
+  for (const flag of ['--colorMap', '--symbolMap']) {
+    const converted = f.run('convertImageToCrossStitch.js', [f.png, flag, palette]);
+    assert.equal(converted.status, 0, converted.stderr);
+    assert.equal(JSON.parse(converted.stdout).pattern[1][1], '$');
+  }
+});
+
+test('symbol allocation resets between calls and invisible RGB does not use a symbol', async (t) => {
+  const f = await fixture(t);
+  const first = await processImage(f.png);
+  const second = await processImage(f.png);
+  assert.deepEqual(second, first);
+  assert.equal(Object.keys(first.rawColors).length, 2);
+});
+
+test('conversion errors, empty sprites, and symbol exhaustion never leave output behind', async (t) => {
+  const f = await fixture(t);
+  const bad = path.join(f.root, 'broken.png');
+  fs.writeFileSync(bad, 'not a png');
+  const blank = path.join(f.root, 'blank.png');
+  await new Jimp({ width: 1, height: 1, color: 0 }).write(blank);
+  const many = path.join(f.root, 'many.png');
+  const image = new Jimp({ width: 16, height: 1, color: 0 });
+  for (let x = 0; x < 16; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
+  await image.write(many);
+  for (const [file, message] of [
+    [bad, /Import failed/], [blank, /no visible pixels/], [many, /Symbol limit/],
+  ]) {
+    const before = snapshot(f.root);
+    const result = f.run('importSprites.js', [f.png, file, ...args]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+});
+
+test('all 15 built-in symbols produce complete stitches at the palette limit', async (t) => {
+  const f = await fixture(t);
+  const image = new Jimp({ width: 15, height: 1, color: 0 });
+  for (let x = 0; x < 15; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
+  await image.write(f.png);
+  const result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  const pattern = read(path.join(f.character, 'run-01.json'));
+  assert.equal(Object.keys(pattern.colorMap).length, 15);
+  assert.equal(pattern.pattern.flat().filter(Boolean).length, 15);
+  assert.ok(pattern.pattern.flat().every((symbol) => symbol === '' || symbol in pattern.colorMap));
+});
+
+test('malformed palettes and unknown DMC codes are rejected without writes', async (t) => {
+  const f = await fixture(t);
+  const palette = path.join(f.root, 'colors.json');
+  for (const value of [
+    null, [], { cf0053: { color: { id: 'not-a-dmc-code' }, symbol: '$' } },
+    { cf0053: { color: { id: '150' } } },
+  ]) {
+    write(palette, value);
+    const before = snapshot(f.root);
+    const result = f.import('--colorMap', palette);
+    assert.notEqual(result.status, 0);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+});
+
+test('invalid inputs, duplicate names, and conflicting symbols fail without writes', async (t) => {
+  const f = await fixture(t);
+  const palette = path.join(f.root, 'colors.json');
+  write(palette, {
+    cf0053: { color: { id: '150' }, symbol: '$' },
+    ffcbd7: { color: { id: '151' }, symbol: '$' },
+  });
+  for (const [options, message] of [
+    [[f.png, ...args, '--system', '../escape'], /slug/],
+    [[f.png, f.png, ...args], /duplicate/],
+    [[f.png, ...args, '--colorMap', palette], /multiple DMC/],
+    [[f.png, f.png, ...args, '--title', 'One'], /exactly one/],
+  ]) {
+    const before = snapshot(f.root);
+    const result = f.run('importSprites.js', options);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+});
+
+test('refuses to extend an existing character without its palette', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.import().status, 0);
+  fs.unlinkSync(f.palette);
+  const next = path.join(f.root, 'next.png');
+  fs.copyFileSync(f.png, next);
+  const before = snapshot(f.root);
+  const result = f.run('importSprites.js', [next, ...args]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /no saved palette/);
+  assert.deepEqual(snapshot(f.root), before);
+});
+
+test('rolls back files if writing the catalog fails', async (t) => {
+  const f = await fixture(t);
+  fs.mkdirSync(path.join(f.root, 'public/patterns'));
+  write(path.join(f.root, 'public/patterns/index.json'), {
+    title: 'Systems', items: [{ file: 'broken/index.json' }],
+  });
+  fs.mkdirSync(path.join(f.root, 'public/patterns/broken'));
+  write(path.join(f.root, 'public/patterns/broken/index.json'), { title: 'Broken', items: null });
+  const before = snapshot(f.root);
+  const result = f.import();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Import failed/);
+  assert.deepEqual(snapshot(f.root), before);
+});

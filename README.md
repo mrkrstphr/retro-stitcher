@@ -1,8 +1,72 @@
 # retro-stitcher
 
+## Importing Sprites
+
+Run commands from the repository root. Start with one native-resolution PNG per
+pose or frame, with a transparent background. Each visible pixel becomes one
+stitch; conversion adds a one-cell blank border.
+
+Import one or more images into a character:
+
+```sh
+npm run import:sprites -- \
+    raw/nes/my-game/pixel-guy/run.png \
+    raw/nes/my-game/pixel-guy/jump.png \
+    --system nes \
+    --game my-game \
+    --game-title "My Game" \
+    --character pixel-guy \
+    --character-title "Pixel Guy" \
+    --dry-run
+```
+
+Remove `--dry-run` to write the import. The command:
+
+- Converts each PNG to `public/patterns/<system>/<game>/<character>/<filename>.json`.
+- Loads and extends `raw/<system>/<game>/<character>/colormap.json`, creating it
+  for a new character. Colors map to the nearest DMC RGB color; the saved palette
+  keeps symbols consistent across batches.
+- Creates or extends the system, game, and character indexes, preserving existing
+  entries and metadata.
+- Generates missing gridded artwork in `public/renders/` and gridless artwork in
+  `public/previews/` from the first input image. Existing artwork is left alone.
+- Rebuilds `public/catalog.json` and reports catalog warnings.
+
+System, game, and character IDs must be lowercase hyphen-separated slugs.
+Filenames become lowercase slugs (`Run 01.png` becomes `run-01.json`).
+Display titles default to title-cased names; `--system-title`, `--game-title`,
+and `--character-title` set titles for newly created indexes.
+For a single image, `--title "Pixel Guy, Running"` overrides its pattern title.
+Source images stay at their original paths; the importer does not crop, resize,
+split sprite sheets, remove backgrounds, or copy source files.
+
+Use `--colorMap path/to/colors.json` to reuse an existing palette, including
+manually chosen DMC colors. This file is extended with any new source colors.
+When importing into an older character without a saved default palette, this
+option must point to its original palette to preserve symbol assignments.
+Keep the palette with the source images in version control.
+
+The importer refuses to overwrite existing patterns or import duplicate
+filenames. Rename the input if it represents a new variant. It validates the
+whole image batch and generates artwork before changing project files, and
+restores files if a later write or catalog generation fails. Dry runs use
+temporary files only. Concurrent imports into the same character are not supported.
+
+The converter has 15 built-in symbols. Keep the combined source palette within
+that limit (fully transparent pixels do not count). An empty image, malformed
+palette, conflicting symbol assignments, or exhausted symbol pool fails the
+import instead of producing an incomplete pattern.
+
+After importing, inspect the preview and open the character in `npm run dev`
+to check the stitches and DMC colors. To run the importer regression tests:
+
+```sh
+npm run test:import
+```
+
 ## Generating Pattern Files
 
-Generate from an image:
+The lower-level tools remain available for manual workflows. Generate from an image:
 
 ```
 node bin/convertImageToCrossStitch.js raw/pixel-guy.png \
@@ -19,7 +83,7 @@ Then use it when converting images:
 
 ```
 node bin/convertImageToCrossStitch.js \
-    --symbolMap pixel-guy-symbols.json \
+    --colorMap pixel-guy-map.json \
     raw/pixel-guy.png \
     > public/patterns/xyz/pixel-guy/pixel-guy-run-01.json
 ```
@@ -29,7 +93,7 @@ Include a title:
 ```
 node bin/convertImageToCrossStitch.js \
     --title "Pixel Guy, Run" \
-    --symbolMap pixel-guy-symbols.json \
+    --colorMap pixel-guy-map.json \
     raw/pixel-guy.png \
     > public/patterns/xyz/pixel-guy/pixel-guy-run-01.json
 ```
@@ -38,7 +102,7 @@ node bin/convertImageToCrossStitch.js \
 
 #### `bin/generateCatalog.js`
 
-Builds `public/catalog.json`, the index the site uses for browsing, search, and stats, from everything under `public/patterns`. Vite runs it automatically when the dev server starts, whenever a pattern file changes, and before each build. Run it by hand to see warnings about broken pattern references:
+Builds `public/catalog.json`, the index the site uses for browsing, search, and stats, by following the indexes under `public/patterns`. Unlisted pattern files are not included. Vite runs it automatically when the dev server starts, whenever a pattern file changes, and before each build. Run it by hand to see warnings about broken pattern references:
 
 ```
 node bin/generateCatalog.js
@@ -49,7 +113,7 @@ node bin/generateCatalog.js
 Takes an image and generates a color map of all the colors and assigns symbols. This can then be passed to `bin/convertImageToCrossStitch.js` to keep similar sprites using the same colors and symbols per color.
 
 ```
-node bin/generateColorMap.js pattern.json > colors.json
+node bin/generateColorMap.js raw/pixel-guy.png > colors.json
 ```
 
 #### `bin/flip.js`

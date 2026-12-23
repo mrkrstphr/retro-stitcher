@@ -5,7 +5,9 @@ import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs/yargs';
 import { processImage } from './lib/processImage.js';
 
-const argv = yargs(hideBin(process.argv)).argv;
+const argv = yargs(hideBin(process.argv))
+  .option('colorMap', { type: 'string', alias: 'symbolMap' })
+  .option('title', { type: 'string' }).argv;
 
 const inputFile = head(argv._);
 

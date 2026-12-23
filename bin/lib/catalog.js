@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 
 const PUBLIC_DIR = path.resolve(import.meta.dirname, '..', '..', 'public');
-const PATTERNS_DIR = path.join(PUBLIC_DIR, 'patterns');
 export const CATALOG_FILE = path.join(PUBLIC_DIR, 'catalog.json');
 
 function dirOf(file) {
@@ -48,7 +47,8 @@ function summarizeVariant(file, pattern) {
  * Entries that point at missing or invalid files are skipped with a warning so work-in-progress
  * folders don't break the build.
  */
-export function buildCatalog() {
+export function buildCatalog({ publicDir = PUBLIC_DIR } = {}) {
+  const PATTERNS_DIR = path.join(publicDir, 'patterns');
   const warnings = [];
   const root = readJson(path.join(PATTERNS_DIR, 'index.json'), warnings);
   const systems = [];
@@ -79,14 +79,14 @@ export function buildCatalog() {
         if (variants.length === 0) continue;
 
         let render = charItem.render ?? null;
-        if (render && !fs.existsSync(path.join(PUBLIC_DIR, render))) {
+        if (render && !fs.existsSync(path.join(publicDir, render))) {
           warnings.push(`Missing render ${render} for ${systemId}/${gameId}/${charId}`);
           render = null;
         }
 
         // Gridless previews live at a fixed path per character (see bin/patternToPreview.js).
         const previewPath = `previews/${systemId}/${gameId}/${charId}.svg`;
-        const preview = fs.existsSync(path.join(PUBLIC_DIR, previewPath)) ? previewPath : null;
+        const preview = fs.existsSync(path.join(publicDir, previewPath)) ? previewPath : null;
 
         const dmc = [...new Set(variants.flatMap((v) => v.dmc))];
         characters.push({
@@ -111,11 +111,12 @@ export function buildCatalog() {
   return { catalog: { systems }, warnings };
 }
 
-export function writeCatalog({ quiet = false } = {}) {
-  const { catalog, warnings } = buildCatalog();
+export function writeCatalog({ quiet = false, publicDir = PUBLIC_DIR } = {}) {
+  const catalogFile = path.join(publicDir, 'catalog.json');
+  const { catalog, warnings } = buildCatalog({ publicDir });
   const json = JSON.stringify(catalog);
-  const existing = fs.existsSync(CATALOG_FILE) ? fs.readFileSync(CATALOG_FILE, 'utf-8') : null;
-  if (existing !== json) fs.writeFileSync(CATALOG_FILE, json);
+  const existing = fs.existsSync(catalogFile) ? fs.readFileSync(catalogFile, 'utf-8') : null;
+  if (existing !== json) fs.writeFileSync(catalogFile, json);
   if (!quiet) for (const warning of warnings) console.warn(`[catalog] ${warning}`);
   return catalog;
 }
