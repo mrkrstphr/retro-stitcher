@@ -90,6 +90,30 @@
       "file": "be/index.json",
       "category": "Enemies",
       "render": "renders/gb/super-mario-land-2/be.svg"
+    },
+    {
+      "title": "Blocks",
+      "file": "blocks/index.json",
+      "category": "Misc",
+      "render": "renders/gb/super-mario-land-2/blocks.svg"
+    },
+    {
+      "title": "Coin",
+      "file": "coin/index.json",
+      "category": "Misc",
+      "render": "renders/gb/super-mario-land-2/coin.svg"
+    },
+    {
+      "title": "Goal",
+      "file": "goal/index.json",
+      "category": "Misc",
+      "render": "renders/gb/super-mario-land-2/goal.svg"
+    },
+    {
+      "title": "Map",
+      "file": "map/index.json",
+      "category": "Map",
+      "render": "renders/gb/super-mario-land-2/map.svg"
     }
   ]
 }

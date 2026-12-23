@@ -1,0 +1,8 @@
+{
+  "title": "Map",
+  "patterns": [
+    "mushroom-house.json",
+    "tree.json",
+    "pumpkin.json"
+  ]
+}

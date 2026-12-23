@@ -1,0 +1,9 @@
+{
+  "title": "Blocks",
+  "patterns": [
+    "question-block.json",
+    "block-1.json",
+    "block-2.json",
+    "block-3.json"
+  ]
+}
