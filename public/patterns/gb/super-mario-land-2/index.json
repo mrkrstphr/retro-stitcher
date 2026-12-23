@@ -50,6 +50,11 @@
       "title": "Items",
       "file": "items/index.json",
       "render": "renders/gb/super-mario-land-2/items.svg"
+    },
+    {
+      "title": "Castle",
+      "file": "castle/index.json",
+      "render": "renders/gb/super-mario-land-2/castle.svg"
     }
   ]
 }
