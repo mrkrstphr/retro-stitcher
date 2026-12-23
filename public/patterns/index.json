@@ -10,6 +10,10 @@
       "file": "nes/index.json"
     },
     {
+      "title": "Super Nintendo Entertainment System (SNES)",
+      "file": "snes/index.json"
+    },
+    {
       "title": "Sega Genesis/Master System",
       "file": "sega/index.json"
     }

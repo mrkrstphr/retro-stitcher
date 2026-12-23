@@ -1,0 +1,114 @@
+{
+  "739494": {
+    "color": {
+      "id": "3816",
+      "name": "Celadon Green",
+      "hex": "#60937a"
+    },
+    "symbol": "☻"
+  },
+  "940000": {
+    "color": {
+      "id": "498",
+      "name": "Dark Red",
+      "hex": "#970b2c"
+    },
+    "symbol": "∅"
+  },
+  "002929": {
+    "color": {
+      "id": "500",
+      "name": "Very Dark Blue Green",
+      "hex": "#1d362a"
+    },
+    "symbol": "$"
+  },
+  "00ff00": {
+    "color": {
+      "id": "703",
+      "name": "Chartreuse",
+      "hex": "#63b330"
+    },
+    "symbol": "="
+  },
+  "ceefef": {
+    "color": {
+      "id": "747",
+      "name": "Very Light Sky Blue",
+      "hex": "#cee9ea"
+    },
+    "symbol": "★"
+  },
+  "ffffff": {
+    "color": {
+      "id": "White",
+      "name": "White",
+      "hex": "#ffffff"
+    },
+    "symbol": "+"
+  },
+  "00d600": {
+    "color": {
+      "id": "702",
+      "name": "Kelly Green",
+      "hex": "#379130"
+    },
+    "symbol": "&"
+  },
+  "007300": {
+    "color": {
+      "id": "699",
+      "name": "Green",
+      "hex": "#075b26"
+    },
+    "symbol": "#"
+  },
+  "00ad00": {
+    "color": {
+      "id": "701",
+      "name": "Light Green",
+      "hex": "#217c36"
+    },
+    "symbol": "◉"
+  },
+  "ff0000": {
+    "color": {
+      "id": "606",
+      "name": "Bright Orange-Red",
+      "hex": "#f70f00"
+    },
+    "symbol": "@"
+  },
+  "4a6b6b": {
+    "color": {
+      "id": "930",
+      "name": "Dark Antique Blue",
+      "hex": "#495c6b"
+    },
+    "symbol": "►"
+  },
+  "294a4a": {
+    "color": {
+      "id": "501",
+      "name": "Dark Blue Green",
+      "hex": "#2f5446"
+    },
+    "symbol": "◢"
+  },
+  "ffbd00": {
+    "color": {
+      "id": "444",
+      "name": "Dark Lemon",
+      "hex": "#f5bc13"
+    },
+    "symbol": "▣"
+  },
+  "bd7b00": {
+    "color": {
+      "id": "782",
+      "name": "Dark Topaz",
+      "hex": "#b26923"
+    },
+    "symbol": "◼"
+  }
+}

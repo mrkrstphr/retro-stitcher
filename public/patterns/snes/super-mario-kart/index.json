@@ -1,0 +1,10 @@
+{
+  "title": "Super Mario Kart",
+  "items": [
+    {
+      "title": "Yoshi",
+      "file": "yoshi/index.json",
+      "render": "renders/snes/super-mario-kart/yoshi.svg"
+    }
+  ]
+}
