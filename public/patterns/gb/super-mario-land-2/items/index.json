@@ -1,0 +1,11 @@
+{
+  "title": "Items",
+  "patterns": [
+    "mushroom.json",
+    "flower.json",
+    "carrot.json",
+    "star.json",
+    "1up-heart.json",
+    "bell.json"
+  ]
+}
