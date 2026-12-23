@@ -1,6 +1,16 @@
 {
   "title": "Mario Bunny",
   "patterns": [
-    "bunny-mario-stand.json"
+    "bunny-mario-stand.json",
+    "bunny-mario-crouch.json",
+    "bunny-mario-walk-run-1.json",
+    "bunny-mario-walk-run-2.json",
+    "bunny-mario-walk-run-3.json",
+    "bunny-mario-skid.json",
+    "bunny-mario-jump.json",
+    "bunny-mario-swim-1.json",
+    "bunny-mario-swim-2.json",
+    "bunny-mario-fly-1.json",
+    "bunny-mario-fly-2.json"
   ]
 }
