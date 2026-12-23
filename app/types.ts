@@ -30,6 +30,7 @@ export type CatalogVariant = {
 export type CatalogCharacter = {
   id: string;
   title: string;
+  category?: string;
   render: string | null;
   /** Gridless sprite image; falls back to `render` where missing. */
   preview: string | null;

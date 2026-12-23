@@ -3,61 +3,73 @@
   "items": [
     {
       "title": "Mario, Space",
+      "category": "Hero",
       "file": "space-mario/index.json",
       "render": "renders/gb/super-mario-land-2/space-mario.png"
     },
     {
       "title": "Mario, Small",
+      "category": "Hero",
       "file": "mario-small/index.json",
       "render": "renders/gb/super-mario-land-2/mario-small.svg"
     },
     {
       "title": "Mario Big",
+      "category": "Hero",
       "file": "mario-big/index.json",
       "render": "renders/gb/super-mario-land-2/mario-big.svg"
     },
     {
       "title": "Mario Fire",
+      "category": "Hero",
       "file": "mario-fire/index.json",
       "render": "renders/gb/super-mario-land-2/mario-fire.svg"
     },
     {
       "title": "Mario Bunny",
+      "category": "Hero",
       "file": "mario-bunny/index.json",
       "render": "renders/gb/super-mario-land-2/mario-bunny.svg"
     },
     {
       "title": "Koopa Troopa",
+      "category": "Enemies",
       "file": "koopa-troopa/index.json",
       "render": "renders/gb/super-mario-land-2/koopa-troopa.svg"
     },
     {
       "title": "Goomba",
+      "category": "Enemies",
       "file": "goomba/index.json",
       "render": "renders/gb/super-mario-land-2/goomba.svg"
     },
     {
       "title": "Paragoomba",
+      "category": "Enemies",
       "file": "paragoomba/index.json",
       "render": "renders/gb/super-mario-land-2/paragoomba.svg"
     },
     {
       "title": "Piranha Plant",
+      "category": "Enemies",
       "file": "piranha-plant/index.json",
       "render": "renders/gb/super-mario-land-2/piranha-plant.svg"
     },
     {
       "title": "Items",
+      "category": "Misc",
       "file": "items/index.json",
       "render": "renders/gb/super-mario-land-2/items.svg"
     },
     {
       "title": "Castle",
+      "category": "Misc",
       "file": "castle/index.json",
       "render": "renders/gb/super-mario-land-2/castle.svg"
     },
     {
       "title": "Bopping Toady",
+      "category": "Enemies",
       "file": "bopping-toady/index.json",
       "render": "renders/gb/super-mario-land-2/bopping-toady.svg"
     }

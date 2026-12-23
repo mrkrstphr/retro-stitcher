@@ -76,6 +76,19 @@ export function gameEntriesFor(system: CatalogSystem, game: CatalogGame) {
   return game.characters.map((c) => toEntry(system, game, c));
 }
 
+export function groupGameEntries(entries: CharacterEntry[]) {
+  if (!entries.some((entry) => entry.category)) return [];
+
+  const groups = new Map<string, CharacterEntry[]>();
+  for (const entry of entries) {
+    const title = entry.category ?? 'Misc';
+    const group = groups.get(title);
+    if (group) group.push(entry);
+    else groups.set(title, [entry]);
+  }
+  return Array.from(groups, ([title, entries]) => ({ title, entries }));
+}
+
 export function countPatterns(characters: CatalogCharacter[]) {
   return characters.reduce((acc, c) => acc + c.variants.length, 0);
 }

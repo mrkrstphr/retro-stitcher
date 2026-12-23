@@ -92,6 +92,9 @@ export function buildCatalog({ publicDir = PUBLIC_DIR } = {}) {
         characters.push({
           id: charId,
           title: charItem.title,
+          ...(typeof charItem.category === 'string' && charItem.category.trim()
+            ? { category: charItem.category.trim() }
+            : {}),
           render,
           preview,
           width: Math.max(...variants.map((v) => v.width)),

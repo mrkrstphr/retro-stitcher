@@ -66,6 +66,8 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
   const game = catalog.systems[0].games[0];
   assert.equal(game.title, 'Test Game');
   const character = game.characters[0];
+  assert.equal(Object.hasOwn(character, 'category'), false);
+  assert.equal(Object.hasOwn(read(path.join(f.character, '../index.json')).items[0], 'category'), false);
   assert.deepEqual(character.variants[0], {
     file: 'run-01.json', slug: 'run-01', title: 'Running',
     width: 5, height: 3, stitches: 2, colors: 2,
@@ -81,10 +83,51 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
 test('dry run validates actual images and leaves project files untouched', async (t) => {
   const f = await fixture(t);
   const before = snapshot(f.root);
-  const result = f.import('--dry-run');
+  const result = f.import('--dry-run', '--category', 'Hero');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /no project files written/);
   assert.deepEqual(snapshot(f.root), before);
+});
+
+test('category flag assigns a trimmed game-specific label in the index and catalog', async (t) => {
+  const f = await fixture(t);
+  const result = f.import('--category', ' World Map & Land ');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'World Map & Land');
+  assert.equal(read(path.join(f.root, 'public/catalog.json'))
+    .systems[0].games[0].characters[0].category, 'World Map & Land');
+});
+
+test('category flag updates an existing character during batch imports but not dry runs', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.import('--category', 'Hero').status, 0);
+  const images = ['Jump.png', 'Celebrate.png'].map((name) => {
+    const file = path.join(f.root, name);
+    fs.copyFileSync(f.png, file);
+    return file;
+  });
+  const options = [...images, ...args, '--category', 'Misc'];
+  const before = snapshot(f.root);
+  let result = f.run('importSprites.js', [...options, '--dry-run']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(snapshot(f.root), before);
+  result = f.run('importSprites.js', options);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'Misc');
+  const character = read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0];
+  assert.equal(character.category, 'Misc');
+  assert.equal(character.variants.length, 3);
+});
+
+test('empty or missing category labels fail without changing files', async (t) => {
+  const f = await fixture(t);
+  for (const options of [['--category', ''], ['--category', '   '], ['--category']]) {
+    const before = snapshot(f.root);
+    const result = f.import(...options);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /category/);
+    assert.deepEqual(snapshot(f.root), before);
+  }
 });
 
 test('batch and later imports reuse symbols and preserve existing artwork and metadata', async (t) => {
@@ -98,6 +141,7 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   const gameIndex = path.join(f.character, '../index.json');
   const index = read(gameIndex);
   index.notes = 'Keep this metadata';
+  index.items[0].category = 'Hero';
   write(gameIndex, index);
   const preview = path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg');
   const originalPreview = fs.readFileSync(preview, 'utf8');
@@ -110,6 +154,9 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   assert.deepEqual(read(path.join(f.character, 'index.json')).patterns,
     ['run-01.json', 'jump.json', 'celebrate.json']);
   assert.equal(read(gameIndex).notes, 'Keep this metadata');
+  assert.equal(read(gameIndex).items[0].category, 'Hero');
+  assert.equal(read(path.join(f.root, 'public/catalog.json'))
+    .systems[0].games[0].characters[0].category, 'Hero');
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 

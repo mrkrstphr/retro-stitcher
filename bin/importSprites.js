@@ -16,6 +16,7 @@ const argv = yargs(hideBin(process.argv))
   .option('system-title', { type: 'string', describe: 'Display title for a new system' })
   .option('game-title', { type: 'string', describe: 'Display title for a new game' })
   .option('character-title', { type: 'string', describe: 'Display title for a new character' })
+  .option('category', { type: 'string', requiresArg: true, describe: 'Set or update the character category in the game index' })
   .option('title', { type: 'string', describe: 'Pattern title (single-image imports only)' })
   .option('colorMap', { type: 'string', describe: 'Shared palette to load and extend' })
   .option('dry-run', { type: 'boolean', default: false, describe: 'Validate and list changes without writing' })
@@ -40,6 +41,9 @@ async function main() {
   });
   if (argv.title !== undefined && argv._.length !== 1) {
     throw new Error('--title requires exactly one image');
+  }
+  if (argv.category !== undefined && (typeof argv.category !== 'string' || !argv.category.trim())) {
+    throw new Error('--category must be a non-empty label');
   }
   const [system, game, character] = ids;
   const characterDir = path.join(publicDir, 'patterns', ...ids);
@@ -111,6 +115,7 @@ async function main() {
     if (!existing) indexes[i].items.push({ title: indexes[i + 1].title, file });
   }
   const charEntry = indexes[2].items.find((item) => item.file === `${character}/index.json`);
+  if (argv.category !== undefined) charEntry.category = argv.category.trim();
   charEntry.render ??= `renders/${ids.join('/')}.svg`;
   const artwork = [
     ['patternToThumbnail.js', path.resolve(publicDir, charEntry.render)],

@@ -17,6 +17,7 @@ npm run import:sprites -- \
     --game-title "My Game" \
     --character pixel-guy \
     --character-title "Pixel Guy" \
+    --category "Hero" \
     --dry-run
 ```
 
@@ -37,6 +38,10 @@ Filenames become lowercase slugs (`Run 01.png` becomes `run-01.json`).
 Display titles default to title-cased names; `--system-title`, `--game-title`,
 and `--character-title` set titles for newly created indexes.
 For a single image, `--title "Pixel Guy, Running"` overrides its pattern title.
+Use `--category "Hero"` to set or update the character's category in the game
+index. Labels are specific to each game, may contain spaces, and are trimmed;
+empty labels are rejected. Omitting the option preserves an existing category
+and leaves new characters unassigned.
 Source images stay at their original paths; the importer does not crop, resize,
 split sprite sheets, remove backgrounds, or copy source files.
 
@@ -99,6 +104,31 @@ node bin/convertImageToCrossStitch.js \
 ```
 
 ## Scripts
+
+### Organizing a game's sprites
+
+Set an optional `category` on entries in
+`public/patterns/<system>/<game>/index.json`:
+
+```json
+{
+  "title": "Mario, Small",
+  "category": "Hero",
+  "file": "mario-small/index.json",
+  "render": "renders/gb/super-mario-land-2/mario-small.svg"
+}
+```
+
+Category names are specific to each game, for example Hero, Enemies, Items,
+or Land. The game page shows sections and jump links in first-appearance order,
+keeping index order within each section. If any entries have categories,
+unassigned entries appear under Misc. Games with no categories keep a single
+grid. Set categories with `--category` during import or edit the index manually.
+Without that option, imports preserve existing categories and leave new entries
+unassigned. The catalog regenerates automatically during development
+and builds.
+
+Run category and catalog regression tests with `npm run test:catalog` (Node 24+).
 
 #### `bin/generateCatalog.js`
 
