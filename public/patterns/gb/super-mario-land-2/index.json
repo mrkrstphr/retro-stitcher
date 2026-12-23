@@ -3,31 +3,31 @@
   "items": [
     {
       "title": "Mario, Space",
-      "category": "Hero",
+      "category": "Mario",
       "file": "space-mario/index.json",
       "render": "renders/gb/super-mario-land-2/space-mario.png"
     },
     {
       "title": "Mario, Small",
-      "category": "Hero",
+      "category": "Mario",
       "file": "mario-small/index.json",
       "render": "renders/gb/super-mario-land-2/mario-small.svg"
     },
     {
       "title": "Mario Big",
-      "category": "Hero",
+      "category": "Mario",
       "file": "mario-big/index.json",
       "render": "renders/gb/super-mario-land-2/mario-big.svg"
     },
     {
       "title": "Mario Fire",
-      "category": "Hero",
+      "category": "Mario",
       "file": "mario-fire/index.json",
       "render": "renders/gb/super-mario-land-2/mario-fire.svg"
     },
     {
       "title": "Mario Bunny",
-      "category": "Hero",
+      "category": "Mario",
       "file": "mario-bunny/index.json",
       "render": "renders/gb/super-mario-land-2/mario-bunny.svg"
     },
