@@ -1,0 +1,11 @@
+{
+  "title": "Monitors",
+  "patterns": [
+    "monitor-1up.json",
+    "monitor-rings.json",
+    "monitor-invincible.json",
+    "monitor-shield.json",
+    "monitor-sneakers.json",
+    "monitor-broken.json"
+  ]
+}

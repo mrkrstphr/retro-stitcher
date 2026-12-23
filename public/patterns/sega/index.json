@@ -1,4 +1,9 @@
 {
   "title": "Sega Genesis/Megadrive",
-  "items": [{ "title": "Sonic the Hedgehog", "file": "sonic-the-hedgehog/index.json" }]
+  "items": [
+    {
+      "title": "Sonic the Hedgehog",
+      "file": "sonic-the-hedgehog/index.json"
+    }
+  ]
 }

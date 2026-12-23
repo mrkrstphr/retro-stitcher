@@ -1,0 +1,4 @@
+{
+  "title": "Goal",
+  "patterns": ["goal-sonic.json", "goal-robotnik.json"]
+}
