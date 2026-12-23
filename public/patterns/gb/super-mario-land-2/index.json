@@ -72,6 +72,24 @@
       "category": "Enemies",
       "file": "bopping-toady/index.json",
       "render": "renders/gb/super-mario-land-2/bopping-toady.svg"
+    },
+    {
+      "title": "Ragumo",
+      "file": "ragumo/index.json",
+      "render": "renders/gb/super-mario-land-2/ragumo.svg",
+      "category": "Enemies"
+    },
+    {
+      "title": "Kyotonbo",
+      "file": "kyotonbo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/kyotonbo.svg"
+    },
+    {
+      "title": "Be",
+      "file": "be/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/be.svg"
     }
   ]
 }
