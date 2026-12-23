@@ -36,6 +36,14 @@ node bin/convertImageToCrossStitch.js \
 
 ## Scripts
 
+#### `bin/generateCatalog.js`
+
+Builds `public/catalog.json`, the index the site uses for browsing, search, and stats, from everything under `public/patterns`. Vite runs it automatically when the dev server starts, whenever a pattern file changes, and before each build. Run it by hand to see warnings about broken pattern references:
+
+```
+node bin/generateCatalog.js
+```
+
 #### `bin/generateColorMap.js`
 
 Takes an image and generates a color map of all the colors and assigns symbols. This can then be passed to `bin/convertImageToCrossStitch.js` to keep similar sprites using the same colors and symbols per color.
@@ -67,6 +75,18 @@ Generates an svg of what the pattern might look like, with each stitch being 4x4
 ```
 node bin/patternToThumbnail.js pattern.json --output image.svg
 ```
+
+#### `bin/patternToPreview.js`
+
+Generates an svg of the sprite itself, with no grid lines, centered on a square canvas. The home page and system pages use these in place of the gridded thumbnails. Save it to `public/previews/<system>/<game>/<character>.svg` and the site picks it up automatically, falling back to the gridded render when a character has none:
+
+```
+node bin/patternToPreview.js \
+    public/patterns/nes/super-mario-bros/mario-small/mario.json \
+    --output public/previews/nes/super-mario-bros/mario-small.svg
+```
+
+Add `--flip` to mirror the sprite, and `--scale 8` to change the svg's default pixel size (it scales cleanly either way). Each file notes which pattern it was generated from.
 
 #### `bin/resymbol.js`
 

@@ -4,22 +4,85 @@
   --font-sans:
     'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-pixel: 'Pixelify Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #faf7f0;
+  --color-ink: #1f1d1a;
 }
 
 html,
 body {
-  @apply bg-white dark:bg-slate-950;
+  @apply bg-paper text-ink dark:bg-slate-950 dark:text-slate-100;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
   }
+
+  @media print {
+    background: white;
+    color: black;
+    color-scheme: light;
+  }
 }
 
-a,
-a:visited {
-  @apply text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200;
+/* A faint grid of dots that reads like Aida cloth. */
+body {
+  background-image: radial-gradient(
+    color-mix(in srgb, currentColor 7%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 10px 10px;
+
+  @media print {
+    background: none;
+  }
 }
 
-.text-2xs {
-  font-size: 0.5rem;
+:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+@utility link {
+  @apply font-medium text-orange-700 underline decoration-orange-700/30 underline-offset-2 hover:decoration-orange-700 dark:text-orange-400 dark:decoration-orange-400/30 dark:hover:decoration-orange-400;
+}
+
+@utility card {
+  @apply rounded-xl border-2 border-ink/10 bg-white shadow-[4px_4px_0_0_rgb(31_29_26/0.08)] dark:border-white/10 dark:bg-slate-900 dark:shadow-[4px_4px_0_0_rgb(0_0_0/0.5)];
+
+  /* Charts are printed on paper, so ignore the dark theme. */
+  @media print {
+    background: white;
+    color: black;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink/10 bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/30 disabled:pointer-events-none disabled:opacity-40 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-white/30;
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink bg-orange-500 px-4 py-2 font-semibold text-white shadow-[3px_3px_0_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-orange-600 dark:border-orange-300 dark:shadow-[3px_3px_0_0_var(--color-orange-300)];
+}
+
+@utility btn-secondary {
+  @apply btn-primary bg-white text-ink hover:bg-paper dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:shadow-[3px_3px_0_0_var(--color-slate-400)] dark:hover:bg-slate-700;
+}
+
+@utility chip {
+  @apply rounded-full border-2 border-ink/10 bg-white px-3 py-1 text-sm transition hover:border-ink/30 aria-pressed:border-(--accent,var(--color-orange-500)) aria-pressed:bg-(--accent,var(--color-orange-500)) aria-pressed:text-white dark:border-white/10 dark:bg-slate-800 dark:hover:border-white/30;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.viewer:fullscreen {
+  @apply rounded-none border-0 bg-white dark:bg-slate-900;
+
+  .viewer-scroll {
+    max-height: none;
+    flex: 1;
+  }
 }

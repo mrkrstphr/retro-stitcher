@@ -13,6 +13,11 @@ const outDir = path.resolve(import.meta.dirname, '..', 'build', 'client');
 
 fs.mkdirSync(`${outDir}/system`, { recursive: true });
 
+for (const page of ['browse', 'about']) {
+  fs.mkdirSync(path.resolve(outDir, page), { recursive: true });
+  fs.copyFileSync(path.resolve(outDir, 'index.html'), path.resolve(outDir, page, 'index.html'));
+}
+
 const systems = JSON.parse(
   fs.readFileSync(path.resolve(outDir, 'patterns', 'index.json'), 'utf-8'),
 ).items.map((item) => item.file.substr(0, item.file.indexOf('/')));
