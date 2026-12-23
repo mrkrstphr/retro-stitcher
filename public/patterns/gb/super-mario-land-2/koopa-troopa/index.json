@@ -1,0 +1,9 @@
+{
+  "title": "Koopa Troopa",
+  "patterns": [
+    "koopa-troopa-1.json",
+    "koopa-troopa-2.json",
+    "koopa-shell-1.json",
+    "koopa-shell-2.json"
+  ]
+}

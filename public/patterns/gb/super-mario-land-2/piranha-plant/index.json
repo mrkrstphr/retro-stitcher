@@ -1,0 +1,11 @@
+{
+  "title": "Piranha Plant",
+  "patterns": [
+    "piranha-plant-1.json",
+    "piranha-plant-2.json",
+    "piranha-plant-fire-1.json",
+    "piranha-plant-fire-2.json",
+    "piranha-plant-fire-3.json",
+    "piranha-plant-fire-4.json"
+  ]
+}

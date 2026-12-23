@@ -25,6 +25,26 @@
       "title": "Mario Bunny",
       "file": "mario-bunny/index.json",
       "render": "renders/gb/super-mario-land-2/mario-bunny.svg"
+    },
+    {
+      "title": "Koopa Troopa",
+      "file": "koopa-troopa/index.json",
+      "render": "renders/gb/super-mario-land-2/koopa-troopa.svg"
+    },
+    {
+      "title": "Goomba",
+      "file": "goomba/index.json",
+      "render": "renders/gb/super-mario-land-2/goomba.svg"
+    },
+    {
+      "title": "Paragoomba",
+      "file": "paragoomba/index.json",
+      "render": "renders/gb/super-mario-land-2/paragoomba.svg"
+    },
+    {
+      "title": "Piranha Plant",
+      "file": "piranha-plant/index.json",
+      "render": "renders/gb/super-mario-land-2/piranha-plant.svg"
     }
   ]
 }
