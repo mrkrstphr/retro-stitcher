@@ -2,9 +2,29 @@
   "title": "Super Mario Land 2: 6 Golden Coins",
   "items": [
     {
-      "title": "Space Mario",
+      "title": "Mario, Space",
       "file": "space-mario/index.json",
       "render": "renders/gb/super-mario-land-2/space-mario.png"
+    },
+    {
+      "title": "Mario, Small",
+      "file": "mario-small/index.json",
+      "render": "renders/gb/super-mario-land-2/mario-small.svg"
+    },
+    {
+      "title": "Mario Big",
+      "file": "mario-big/index.json",
+      "render": "renders/gb/super-mario-land-2/mario-big.svg"
+    },
+    {
+      "title": "Mario Fire",
+      "file": "mario-fire/index.json",
+      "render": "renders/gb/super-mario-land-2/mario-fire.svg"
+    },
+    {
+      "title": "Mario Bunny",
+      "file": "mario-bunny/index.json",
+      "render": "renders/gb/super-mario-land-2/mario-bunny.svg"
     }
   ]
 }
