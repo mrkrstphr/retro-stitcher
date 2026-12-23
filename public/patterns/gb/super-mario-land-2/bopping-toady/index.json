@@ -1,0 +1,10 @@
+{
+  "title": "Bopping Toady",
+  "patterns": [
+    "bopping-toady-sit.json",
+    "bopping-toady-jump.json",
+    "bopping-toady-attack-1.json",
+    "bopping-toady-attack-2.json",
+    "bopping-toady-attack-3.json"
+  ]
+}

@@ -55,6 +55,11 @@
       "title": "Castle",
       "file": "castle/index.json",
       "render": "renders/gb/super-mario-land-2/castle.svg"
+    },
+    {
+      "title": "Bopping Toady",
+      "file": "bopping-toady/index.json",
+      "render": "renders/gb/super-mario-land-2/bopping-toady.svg"
     }
   ]
 }
