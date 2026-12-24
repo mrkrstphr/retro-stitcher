@@ -37,7 +37,8 @@ System, game, and character IDs must be lowercase hyphen-separated slugs.
 Filenames become lowercase slugs (`Run 01.png` becomes `run-01.json`).
 Display titles default to title-cased names; `--system-title`, `--game-title`,
 and `--character-title` set titles for newly created indexes.
-For a single image, `--title "Pixel Guy, Running"` overrides its pattern title.
+`--title "Pixel Guy, Running"` overrides a pattern title; when importing several
+images, repeat it once per image in the same order.
 Use `--category "Hero"` to set or update the character's category in the game
 index. Labels are specific to each game, may contain spaces, and are trimmed;
 empty labels are rejected. Omitting the option preserves an existing category
@@ -90,8 +91,17 @@ For each sprite, in reading order, it draws a preview in the terminal and asks:
   slug or title. Press Enter to reuse the previous frame's character. Type `-`
   to skip the frame, or `+` to join it with the nearest piece not yet named
   (repeat `+` to keep joining) and see the combined preview.
-- **Frame name**: defaults to the next free `<character>-<n>`. Reusing an
-  existing pattern name asks before replacing it.
+- **Frame name**: continues the last name used for that character, counting up
+  its trailing number (`blooper-castle-2` suggests `blooper-castle-3`). The
+  last name comes from this run, or from the character's last saved pattern. For
+  a character with no numbered names yet, it reuses the previous frame's name
+  with the character swapped in (`blooper-castle-2` suggests
+  `bullet-bill-castle-1`), and otherwise falls back to `<character>-1`.
+  Reusing an existing pattern name asks before replacing it.
+- **Title**: the pattern's display title. When the frame name continues a
+  series, it continues the last title too (`Castle 2` suggests `Castle 3`).
+  Otherwise it is the frame name in title case, without the character prefix
+  (`blooper-underground-1` suggests `Underground 1`).
 - **Category**: defaults to the character's current category, then to the last
   one you entered.
 

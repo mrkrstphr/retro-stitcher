@@ -352,7 +352,7 @@ test('invalid inputs, duplicate names, and conflicting symbols fail without writ
     [[f.png, ...args, '--system', '../escape'], /slug/],
     [[f.png, f.png, ...args], /duplicate/],
     [[f.png, ...args, '--colorMap', palette], /multiple DMC/],
-    [[f.png, f.png, ...args, '--title', 'One'], /exactly one/],
+    [[f.png, f.png, ...args, '--title', 'One'], /once per image/],
   ]) {
     const before = snapshot(f.root);
     const result = f.run('importSprites.js', options);

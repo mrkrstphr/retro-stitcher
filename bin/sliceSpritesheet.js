@@ -37,6 +37,43 @@ const titleCase = (slug) => slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => 
 const bold = (text) => `\x1b[1m${text}\x1b[0m`;
 const dim = (text) => `\x1b[2m${text}\x1b[0m`;
 const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback);
+const NUMBERED = /^(.*?)(\d+)$/;
+const withoutPrefix = (name, slug) => (name.startsWith(`${slug}-`) ? name.slice(slug.length + 1) : name);
+
+// Continues a numbered name (castle-2 -> castle-3, run-09 -> run-10), skipping taken names.
+function nextInSeries(name, used, start) {
+  const match = NUMBERED.exec(name);
+  if (!match) return used.has(name) ? undefined : name;
+  let number = start ?? Number(match[2]) + 1;
+  const next = () => `${match[1]}${String(number).padStart(match[2].length, '0')}`;
+  while (used.has(next())) number++;
+  return next();
+}
+
+// Suggests a frame name from the last one used for this character, or failing that from the
+// previous frame with its character prefix swapped (blooper-castle-2 -> bullet-bill-castle-1).
+function suggestName(slug, last, previous, used) {
+  if (last) {
+    const next = nextInSeries(last.name, used);
+    if (next) return next;
+  }
+  if (previous && previous.slug !== slug && previous.name.startsWith(`${previous.slug}-`)) {
+    const next = nextInSeries(`${slug}-${withoutPrefix(previous.name, previous.slug)}`, used, 1);
+    if (next) return next;
+  }
+  return nextInSeries(`${slug}-1`, used, 1);
+}
+
+// Carries a numbered title forward when the name continues the same series (Castle 2 -> Castle 3);
+// otherwise titles the name without its character prefix (bullet-bill-castle-1 -> Castle 1).
+function suggestTitle(slug, name, previous) {
+  const current = NUMBERED.exec(withoutPrefix(name, slug));
+  const before = previous && NUMBERED.exec(withoutPrefix(previous.name, previous.slug));
+  const title = previous?.title && NUMBERED.exec(previous.title);
+  if (current && before && title && current[1] === before[1]) return `${title[1]}${Number(current[2])}`;
+  const rest = withoutPrefix(name, slug);
+  return titleCase(/[a-z]/.test(rest) ? rest : name);
+}
 
 class InputEnded extends Error {}
 
@@ -75,9 +112,14 @@ async function main() {
   for (const item of gameIndex.items ?? []) {
     const slug = path.dirname(item.file);
     const patterns = readJson(path.join(gameDir, item.file), { patterns: [] }).patterns ?? [];
+    const lastFile = patterns.at(-1);
     known.set(slug, {
       title: item.title, category: item.category,
       existing: new Set(patterns.map((file) => path.basename(file, '.json'))),
+      last: lastFile && {
+        slug, name: path.basename(lastFile, '.json'),
+        title: readJson(path.join(gameDir, slug, lastFile), {}).title,
+      },
     });
   }
   const findCharacter = (answer) => {
@@ -95,6 +137,7 @@ async function main() {
   const characters = new Map();
   let lastCharacter = '';
   let lastCategory = '';
+  let previousFrame;
   const queue = [...sprites];
   const skipped = [];
   let shown = 0;
@@ -145,17 +188,15 @@ async function main() {
           title: info?.title ?? (typed === slug ? titleCase(slug) : typed),
           category: info?.category ?? '',
           isNew: !info,
+          last: info?.last,
           frames: [],
         });
       }
       const character = characters.get(slug);
       const used = new Set([...(info?.existing ?? []), ...character.frames.map((frame) => frame.name)]);
-      let number = 1;
-      while (used.has(`${slug}-${number}`)) number++;
-
       let name;
       for (;;) {
-        name = slugify(await ask('Frame name', `${slug}-${number}`));
+        name = slugify(await ask('Frame name', suggestName(slug, character.last, previousFrame, used)));
         if (!name || name === 'index') {
           console.log('Enter a frame name with at least one letter or number.');
         } else if (character.frames.some((frame) => frame.name === name)) {
@@ -168,12 +209,16 @@ async function main() {
         }
       }
 
+      const title = await ask('Title', suggestTitle(slug, name, character.last ?? previousFrame));
+
       const category = await ask('Category', character.category || lastCategory);
       if (category) {
         character.category = category;
         lastCategory = category;
       }
-      character.frames.push({ name, image });
+      character.frames.push({ name, title, image });
+      character.last = { slug, name, title };
+      previousFrame = character.last;
       lastCharacter = slug;
     }
 
@@ -185,7 +230,7 @@ async function main() {
     console.log(`\n${bold('Summary')}`);
     for (const [slug, character] of characters) {
       const label = `${character.title}${character.isNew ? ' (new)' : ''}`;
-      console.log(`  ${label} — ${character.category || 'no category'}: ${character.frames.map((f) => f.name).join(', ')}`);
+      console.log(`  ${label} — ${character.category || 'no category'}: ${character.frames.map((f) => `${f.name} (${f.title})`).join(', ')}`);
       if (!SLUG.test(slug)) throw new Error(`Invalid character slug: ${slug}`);
     }
     const verb = argv.dryRun ? 'Dry-run' : 'Import';
@@ -215,6 +260,7 @@ async function main() {
         '--system', system, '--game', game, '--character', slug,
         '--character-title', character.title,
       ];
+      for (const frame of character.frames) args.push('--title', frame.title);
       if (character.category) args.push('--category', character.category);
       if (argv.systemTitle) args.push('--system-title', argv.systemTitle);
       if (argv.gameTitle) args.push('--game-title', argv.gameTitle);

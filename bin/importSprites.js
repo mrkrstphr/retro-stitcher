@@ -17,7 +17,7 @@ const argv = yargs(hideBin(process.argv))
   .option('game-title', { type: 'string', describe: 'Display title for a new game' })
   .option('character-title', { type: 'string', describe: 'Display title for a new character' })
   .option('category', { type: 'string', requiresArg: true, describe: 'Set or update the character category in the game index' })
-  .option('title', { type: 'string', describe: 'Pattern title (single-image imports only)' })
+  .option('title', { type: 'string', array: true, describe: 'Pattern title; repeat once per image, in order' })
   .option('colorMap', { type: 'string', describe: 'Shared palette to load and extend' })
   .option('dry-run', { type: 'boolean', default: false, describe: 'Validate and list changes without writing' })
   .demandCommand(1)
@@ -39,8 +39,8 @@ async function main() {
     }
     return argv[key];
   });
-  if (argv.title !== undefined && argv._.length !== 1) {
-    throw new Error('--title requires exactly one image');
+  if (argv.title !== undefined && argv.title.length !== argv._.length) {
+    throw new Error('--title must be given exactly once per image');
   }
   if (argv.category !== undefined && (typeof argv.category !== 'string' || !argv.category.trim())) {
     throw new Error('--category must be a non-empty label');
@@ -84,14 +84,14 @@ async function main() {
       throw new Error(`Unknown DMC color in palette entry ${hex}`);
     }
   }
-  const variants = argv._.map((input) => {
+  const variants = argv._.map((input, i) => {
     const file = path.resolve(String(input));
     if (path.extname(file).toLowerCase() !== '.png') throw new Error(`Expected a PNG: ${input}`);
     const name = path.basename(file, path.extname(file));
     const slug = slugify(name);
     if (!slug || slug === 'index') throw new Error(`Invalid sprite filename: ${input}`);
     const output = path.join(characterDir, `${slug}.json`);
-    return { file, output, slug, title: argv.title ?? displayTitle(name) };
+    return { file, output, slug, title: argv.title?.[i] ?? displayTitle(name) };
   });
   if (new Set(variants.map((v) => v.output)).size !== variants.length) {
     throw new Error('Sprite filenames resolve to duplicate pattern names');

@@ -126,8 +126,8 @@ async function fixture(t) {
 }
 
 const answers = [
-  'Pixel Guy', '', 'Hero',
-  '', 'Jump', '',
+  'Pixel Guy', '', '', 'Hero',
+  '', 'Jump', '', '',
   '-',
   '',
 ];
@@ -138,7 +138,7 @@ test('asks for each frame, then imports characters and saves the source PNGs', a
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Found .*3.* sprites/);
   assert.match(result.stdout, /Frame 3 of 3/);
-  assert.match(result.stdout, /Pixel Guy \(new\) — Hero: pixel-guy-1, jump/);
+  assert.match(result.stdout, /Pixel Guy \(new\) — Hero: pixel-guy-1 \(Pixel Guy 1\), jump \(Jump\)/);
   assert.deepEqual(read(path.join(f.dir, 'pixel-guy/index.json')),
     { title: 'Pixel Guy', patterns: ['pixel-guy-1.json', 'jump.json'] });
   const item = read(path.join(f.dir, 'index.json')).items[0];
@@ -155,9 +155,9 @@ test('later runs reuse existing characters, numbering, and categories', async (t
   const f = await fixture(t);
   assert.equal(f.run(answers).status, 0);
   const result = f.run([
-    'pixel guy', '', '',
-    'Pixel Guy', 'pixel-guy-1', 'y', '',
-    'Blob', '', 'Enemies',
+    'pixel guy', '', '', '',
+    'Pixel Guy', 'pixel-guy-1', 'y', '', '',
+    'Blob', '', '', 'Enemies',
     '',
   ]);
   assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -170,9 +170,33 @@ test('later runs reuse existing characters, numbering, and categories', async (t
   assert.deepEqual(items.map((i) => [i.title, i.category]), [['Pixel Guy', 'Hero'], ['Blob', 'Enemies']]);
 });
 
+test('frame names and titles continue the last ones used, across characters and runs', async (t) => {
+  const f = await fixture(t);
+  const first = f.run([
+    'Blooper', 'blooper-castle-1', '', 'Enemies',
+    '', '', 'Castle Swim 2', '',
+    'Bullet Bill', '', '', '',
+    '',
+  ]);
+  assert.equal(first.status, 0, first.stderr + first.stdout);
+  assert.match(first.stdout, /Title.*\[Castle 1\]/);
+  assert.match(first.stdout, /Frame name.*\[blooper-castle-2\]/);
+  assert.match(first.stdout, /Frame name.*\[bullet-bill-castle-1\]/);
+  assert.match(first.stdout, /Bullet Bill \(new\) — Enemies: bullet-bill-castle-1 \(Castle Swim 1\)/);
+  const titles = (slug) => read(path.join(f.dir, slug, 'index.json')).patterns
+    .map((file) => read(path.join(f.dir, slug, file)).title);
+  assert.deepEqual(titles('blooper'), ['Castle 1', 'Castle Swim 2']);
+  assert.deepEqual(titles('bullet-bill'), ['Castle Swim 1']);
+
+  const second = f.run(['Blooper', '', '', '', '-', '-', '']);
+  assert.equal(second.status, 0, second.stderr + second.stdout);
+  assert.match(second.stdout, /Frame name.*\[blooper-castle-3\]/);
+  assert.match(second.stdout, /Title.*\[Castle Swim 3\]/);
+});
+
 test('+ joins the frame with the nearest unanswered piece before naming it', async (t) => {
   const f = await fixture(t);
-  const result = f.run(['+', 'Pixel Guy', '', 'Hero', '-', '']);
+  const result = f.run(['+', 'Pixel Guy', '', '', 'Hero', '-', '']);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Joined the piece at x 5, y 1/);
   assert.match(result.stdout, /Frame 1 of 2.*\(x 1, y 1, 5×2 px\)/);
