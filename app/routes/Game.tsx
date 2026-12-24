@@ -26,7 +26,7 @@ export default function GamePage({ loaderData: { system, game } }: Route.Compone
         <SystemBadge systemId={system.id} link />
         <h1 className="mt-2 font-pixel text-3xl sm:text-4xl">{game.title}</h1>
         <p className="mt-1 text-slate-600 dark:text-slate-400">
-          {game.characters.length} characters · {countPatterns(game.characters)} patterns
+          {game.characters.length} elements · {countPatterns(game.characters)} patterns
         </p>
       </header>
 

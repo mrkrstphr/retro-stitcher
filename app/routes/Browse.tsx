@@ -102,7 +102,7 @@ export default function BrowsePage({ loaderData: { catalog, entries } }: Route.C
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by character, game, pose, or DMC number…"
+            placeholder="Search by element, game, pose, or DMC number…"
             className="w-full rounded-lg border-2 border-ink/10 bg-paper px-3 py-2 outline-none focus:border-orange-500 dark:border-white/10 dark:bg-slate-950"
           />
         </label>
@@ -184,7 +184,7 @@ export default function BrowsePage({ loaderData: { catalog, entries } }: Route.C
 
       <div className="mt-6 mb-4 flex items-center justify-between gap-4">
         <p className="text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
-          {results.length} {results.length === 1 ? 'character' : 'characters'}
+          {results.length} {results.length === 1 ? 'element' : 'elements'}
           {filtering && ` of ${entries.length}`}
         </p>
         {filtering && (

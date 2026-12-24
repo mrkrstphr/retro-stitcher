@@ -15,7 +15,7 @@ import { useCatalog } from '~/hooks/useRootData';
 const STEPS = [
   {
     title: 'Pick a sprite',
-    body: 'Browse by system, game, or character, or search for the one you grew up with.',
+    body: 'Browse by system, game, or element, or search for the one you grew up with.',
   },
   {
     title: 'Gather your floss',
@@ -52,7 +52,7 @@ export default function HomePage() {
             Retro game sprites, <span className="text-orange-500">ready to stitch.</span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300">
-            Free cross stitch patterns of classic video game characters, each with a DMC floss
+            Free cross stitch patterns of classic video game sprites, each with a DMC floss
             list, stitch counts, and a printable chart.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -65,7 +65,7 @@ export default function HomePage() {
           </div>
           <dl className="mt-10 grid max-w-md grid-cols-3 gap-4">
             <Stat value={countPatterns(characters)} label="Patterns" />
-            <Stat value={characters.length} label="Characters" />
+            <Stat value={characters.length} label="Elements" />
             <Stat value={catalog.systems.reduce((acc, s) => acc + s.games.length, 0)} label="Games" />
           </dl>
         </div>
@@ -95,7 +95,7 @@ export default function HomePage() {
                 to={systemUrl(system.id)}
                 systemId={system.id}
                 title={system.title}
-                subtitle={`${system.games.length} ${system.games.length === 1 ? 'game' : 'games'} · ${chars.length} characters · ${countPatterns(chars)} patterns`}
+                subtitle={`${system.games.length} ${system.games.length === 1 ? 'game' : 'games'} · ${chars.length} elements · ${countPatterns(chars)} patterns`}
                 previews={chars.map((c) => c.preview)}
               />
             );
@@ -106,7 +106,7 @@ export default function HomePage() {
       <section aria-labelledby="featured-heading" className="py-8">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 id="featured-heading" className="font-pixel text-2xl">
-            Featured characters
+            Featured elements
           </h2>
           <Link to="/browse" className="link text-sm">
             See all {characters.length}

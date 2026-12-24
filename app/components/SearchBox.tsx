@@ -57,7 +57,7 @@ export default function SearchBox({ className }: { className?: string }) {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search characters, games…"
+        placeholder="Search elements, games…"
         className="peer w-full rounded-full border-2 border-ink/10 bg-white py-1.5 pl-9 pr-9 text-sm outline-none placeholder:text-slate-400 focus:border-orange-500 dark:border-white/10 dark:bg-slate-900"
       />
       <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ink/15 px-1.5 text-xs text-slate-400 peer-focus:hidden sm:block dark:border-white/15">

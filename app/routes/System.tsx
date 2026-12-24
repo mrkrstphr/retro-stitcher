@@ -30,7 +30,7 @@ export default function SystemPage({ loaderData: { system } }: Route.ComponentPr
         <h1 className="font-pixel text-3xl sm:text-4xl">{system.title}</h1>
         <p className="mt-1 text-slate-600 dark:text-slate-400">
           {system.games.length} {system.games.length === 1 ? 'game' : 'games'} ·{' '}
-          {characters.length} characters · {countPatterns(characters)} patterns ·{' '}
+          {characters.length} elements · {countPatterns(characters)} patterns ·{' '}
           <Link to={`/browse?system=${system.id}`} className="link">
             Browse all
           </Link>
@@ -44,7 +44,7 @@ export default function SystemPage({ loaderData: { system } }: Route.ComponentPr
             to={gameUrl(system.id, game.id)}
             systemId={system.id}
             title={game.title}
-            subtitle={`${game.characters.length} characters · ${countPatterns(game.characters)} patterns`}
+            subtitle={`${game.characters.length} elements · ${countPatterns(game.characters)} patterns`}
             previews={game.characters.map((c) => c.preview)}
           />
         ))}
