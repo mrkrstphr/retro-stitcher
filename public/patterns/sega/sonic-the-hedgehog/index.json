@@ -4,26 +4,22 @@
     {
       "title": "Sonic Idle",
       "category": "Hero",
-      "file": "sonic-idle/index.json",
-      "render": "renders/sega/sonic-the-hedgehog/sonic-idle.png"
+      "file": "sonic-idle/index.json"
     },
     {
       "title": "Monitors",
       "category": "Misc",
-      "file": "monitors/index.json",
-      "render": "renders/sega/sonic-the-hedgehog/monitors.svg"
+      "file": "monitors/index.json"
     },
     {
       "title": "Goal",
       "file": "goal/index.json",
-      "category": "Misc",
-      "render": "renders/sega/sonic-the-hedgehog/goal.svg"
+      "category": "Misc"
     },
     {
       "title": "Checkpoint",
       "file": "checkpoint/index.json",
-      "category": "Misc",
-      "render": "renders/sega/sonic-the-hedgehog/checkpoint.svg"
+      "category": "Misc"
     }
   ]
 }

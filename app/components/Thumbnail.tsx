@@ -1,7 +1,7 @@
 import { asset } from '../data';
 import { classNames } from '../lib';
 
-/** A character render, or a stand-in when the character has no render yet. */
+/** A character preview, or a stand-in when the character has no preview yet. */
 export default function Thumbnail({
   src,
   alt = '',

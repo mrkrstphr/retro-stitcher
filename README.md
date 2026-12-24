@@ -29,8 +29,8 @@ Remove `--dry-run` to write the import. The command:
   keeps symbols consistent across batches.
 - Creates or extends the system, game, and character indexes, preserving existing
   entries and metadata.
-- Generates missing gridded artwork in `public/renders/` and gridless artwork in
-  `public/previews/` from the first input image. Existing artwork is left alone.
+- Generates a missing preview in `public/previews/` from the first input image.
+  An existing preview is left alone.
 - Rebuilds `public/catalog.json` and reports catalog warnings.
 
 System, game, and character IDs must be lowercase hyphen-separated slugs.
@@ -167,8 +167,7 @@ Set an optional `category` on entries in
 {
   "title": "Mario, Small",
   "category": "Hero",
-  "file": "mario-small/index.json",
-  "render": "renders/gb/super-mario-land-2/mario-small.svg"
+  "file": "mario-small/index.json"
 }
 ```
 
@@ -215,17 +214,9 @@ Generates an image of a pattern, pixel by pixel. This will be the translated DMC
 node bin/patternToPixels.js pattern.json --output image.png
 ```
 
-#### `bin/patternToThumbnail.js`
-
-Generates an svg of what the pattern might look like, with each stitch being 4x4 pixels and grid lines. This is used to generate thumbnails for spritesheets:
-
-```
-node bin/patternToThumbnail.js pattern.json --output image.svg
-```
-
 #### `bin/patternToPreview.js`
 
-Generates an svg of the sprite itself, with no grid lines, centered on a square canvas. The home page and system pages use these in place of the gridded thumbnails. Save it to `public/previews/<system>/<game>/<character>.svg` and the site picks it up automatically, falling back to the gridded render when a character has none:
+Generates an svg of the sprite itself, with no grid lines, centered on a square canvas. The site uses these as character thumbnails. Save it to `public/previews/<system>/<game>/<character>.svg` and the site picks it up automatically, showing a placeholder when a character has none:
 
 ```
 node bin/patternToPreview.js \

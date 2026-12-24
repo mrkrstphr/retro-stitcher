@@ -114,25 +114,20 @@ async function main() {
   }
   const charEntry = indexes[2].items.find((item) => item.file === `${character}/index.json`);
   if (argv.category !== undefined) charEntry.category = argv.category.trim();
-  charEntry.render ??= `renders/${ids.join('/')}.svg`;
-  const artwork = [
-    ['patternToThumbnail.js', path.resolve(publicDir, charEntry.render)],
-    ['patternToPreview.js', path.join(publicDir, 'previews', `${ids.join('/')}.svg`)],
-  ];
+  const previewFile = path.join(publicDir, 'previews', `${ids.join('/')}.svg`);
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-stitcher-import-'));
   try {
-    const sample = path.join(staging, 'pattern.json');
-    fs.writeFileSync(sample, pending.get(variants[0].output));
-    for (const [script, target] of artwork) {
-      if (fs.existsSync(target)) continue;
-      const output = path.join(staging, script + '.svg');
+    if (!fs.existsSync(previewFile)) {
+      const sample = path.join(staging, 'pattern.json');
+      fs.writeFileSync(sample, pending.get(variants[0].output));
+      const output = path.join(staging, 'preview.svg');
       const result = spawnSync(process.execPath, [
-        path.join(import.meta.dirname, script), sample, '--output', output,
+        path.join(import.meta.dirname, 'patternToPreview.js'), sample, '--output', output,
       ], { cwd: root, encoding: 'utf8' });
       if (result.status !== 0) throw new Error(`Artwork generation failed: ${result.stderr || result.error}`);
       const svg = fs.readFileSync(output, 'utf8')
         .replace(sample, path.relative(root, variants[0].output));
-      plan(target, svg);
+      plan(previewFile, svg);
     }
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });

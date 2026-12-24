@@ -4,62 +4,52 @@
     {
       "title": "Big Racoon Mario",
       "category": "Mario",
-      "file": "big-racoon-mario/index.json",
-      "render": "renders/nes/super-mario-bros-3/big-racoon-mario.svg"
+      "file": "big-racoon-mario/index.json"
     },
     {
       "title": "Frog Mario/Luigi",
       "category": "Luigi",
-      "file": "frog-mario/index.json",
-      "render": "renders/nes/super-mario-bros-3/mario-luigi-frog.svg"
+      "file": "frog-mario/index.json"
     },
     {
       "title": "Goombas",
       "category": "Enemies",
-      "file": "goombas/index.json",
-      "render": "renders/nes/super-mario-bros-3/goomba.svg"
+      "file": "goombas/index.json"
     },
     {
       "title": "Koopa Troopas",
       "category": "Enemies",
-      "file": "koopa-troopas/index.json",
-      "render": "renders/nes/super-mario-bros-3/koopa-troopa.svg"
+      "file": "koopa-troopas/index.json"
     },
     {
       "title": "Luigi, Racoon",
       "category": "Luigi",
-      "file": "luigi-racoon/index.json",
-      "render": "renders/nes/super-mario-bros-3/luigi-racoon.svg"
+      "file": "luigi-racoon/index.json"
     },
     {
       "title": "Luigi, Small",
       "category": "Luigi",
-      "file": "luigi-small/index.json",
-      "render": "renders/nes/super-mario-bros-3/luigi-small.png"
+      "file": "luigi-small/index.json"
     },
     {
       "title": "Luigi, Super",
       "category": "Luigi",
-      "file": "luigi-super/index.json",
-      "render": "renders/nes/super-mario-bros-3/luigi-super.png"
+      "file": "luigi-super/index.json"
     },
     {
       "title": "Mario, Racoon",
       "category": "Mario",
-      "file": "mario-racoon/index.json",
-      "render": "renders/nes/super-mario-bros-3/mario-racoon.svg"
+      "file": "mario-racoon/index.json"
     },
     {
       "title": "Mario, Small",
       "category": "Mario",
-      "file": "mario-small/index.json",
-      "render": "renders/nes/super-mario-bros-3/mario-small.png"
+      "file": "mario-small/index.json"
     },
     {
       "title": "Mario, Super",
       "category": "Mario",
-      "file": "mario-super/index.json",
-      "render": "renders/nes/super-mario-bros-3/mario-super.png"
+      "file": "mario-super/index.json"
     }
   ]
 }

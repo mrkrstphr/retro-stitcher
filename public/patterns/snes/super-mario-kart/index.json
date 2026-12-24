@@ -3,8 +3,7 @@
   "items": [
     {
       "title": "Yoshi",
-      "file": "yoshi/index.json",
-      "render": "renders/snes/super-mario-kart/yoshi.svg"
+      "file": "yoshi/index.json"
     }
   ]
 }

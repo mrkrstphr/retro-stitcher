@@ -78,12 +78,6 @@ export function buildCatalog({ publicDir = PUBLIC_DIR } = {}) {
         }
         if (variants.length === 0) continue;
 
-        let render = charItem.render ?? null;
-        if (render && !fs.existsSync(path.join(publicDir, render))) {
-          warnings.push(`Missing render ${render} for ${systemId}/${gameId}/${charId}`);
-          render = null;
-        }
-
         // Gridless previews live at a fixed path per character (see bin/patternToPreview.js).
         const previewPath = `previews/${systemId}/${gameId}/${charId}.svg`;
         const preview = fs.existsSync(path.join(publicDir, previewPath)) ? previewPath : null;
@@ -95,7 +89,6 @@ export function buildCatalog({ publicDir = PUBLIC_DIR } = {}) {
           ...(typeof charItem.category === 'string' && charItem.category.trim()
             ? { category: charItem.category.trim() }
             : {}),
-          render,
           preview,
           width: Math.max(...variants.map((v) => v.width)),
           height: Math.max(...variants.map((v) => v.height)),

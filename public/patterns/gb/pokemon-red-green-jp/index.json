@@ -1,0 +1,25 @@
+{
+  "title": "Pokémon Red/Pokémon Green (Japan)",
+  "items": [
+    {
+      "title": "Bulbasaur",
+      "file": "bulbasaur/index.json",
+      "count": 6
+    },
+    {
+      "title": "Charmander",
+      "file": "charmander/index.json",
+      "count": 6
+    },
+    {
+      "title": "Squirtle",
+      "file": "squirtle/index.json",
+      "count": 6
+    },
+    {
+      "title": "Caterpie",
+      "file": "caterpie/index.json",
+      "count": 6
+    }
+  ]
+}

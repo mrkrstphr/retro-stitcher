@@ -4,392 +4,327 @@
     {
       "title": "Mario, Space",
       "category": "Mario",
-      "file": "space-mario/index.json",
-      "render": "renders/gb/super-mario-land-2/space-mario.png"
+      "file": "space-mario/index.json"
     },
     {
       "title": "Mario, Small",
       "category": "Mario",
-      "file": "mario-small/index.json",
-      "render": "renders/gb/super-mario-land-2/mario-small.svg"
+      "file": "mario-small/index.json"
     },
     {
       "title": "Mario Big",
       "category": "Mario",
-      "file": "mario-big/index.json",
-      "render": "renders/gb/super-mario-land-2/mario-big.svg"
+      "file": "mario-big/index.json"
     },
     {
       "title": "Mario Fire",
       "category": "Mario",
-      "file": "mario-fire/index.json",
-      "render": "renders/gb/super-mario-land-2/mario-fire.svg"
+      "file": "mario-fire/index.json"
     },
     {
       "title": "Mario Bunny",
       "category": "Mario",
-      "file": "mario-bunny/index.json",
-      "render": "renders/gb/super-mario-land-2/mario-bunny.svg"
+      "file": "mario-bunny/index.json"
     },
     {
       "title": "Koopa Troopa",
       "category": "Enemies",
-      "file": "koopa-troopa/index.json",
-      "render": "renders/gb/super-mario-land-2/koopa-troopa.svg"
+      "file": "koopa-troopa/index.json"
     },
     {
       "title": "Goomba",
       "category": "Enemies",
-      "file": "goomba/index.json",
-      "render": "renders/gb/super-mario-land-2/goomba.svg"
+      "file": "goomba/index.json"
     },
     {
       "title": "Paragoomba",
       "category": "Enemies",
-      "file": "paragoomba/index.json",
-      "render": "renders/gb/super-mario-land-2/paragoomba.svg"
+      "file": "paragoomba/index.json"
     },
     {
       "title": "Piranha Plant",
       "category": "Enemies",
-      "file": "piranha-plant/index.json",
-      "render": "renders/gb/super-mario-land-2/piranha-plant.svg"
+      "file": "piranha-plant/index.json"
     },
     {
       "title": "Items",
       "category": "Misc",
-      "file": "items/index.json",
-      "render": "renders/gb/super-mario-land-2/items.svg"
+      "file": "items/index.json"
     },
     {
       "title": "Castle",
       "category": "Misc",
-      "file": "castle/index.json",
-      "render": "renders/gb/super-mario-land-2/castle.svg"
+      "file": "castle/index.json"
     },
     {
       "title": "Bopping Toady",
       "category": "Enemies",
-      "file": "bopping-toady/index.json",
-      "render": "renders/gb/super-mario-land-2/bopping-toady.svg"
+      "file": "bopping-toady/index.json"
     },
     {
       "title": "Ragumo",
       "file": "ragumo/index.json",
-      "render": "renders/gb/super-mario-land-2/ragumo.svg",
       "category": "Enemies"
     },
     {
       "title": "Kyotonbo",
       "file": "kyotonbo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/kyotonbo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Be",
       "file": "be/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/be.svg"
+      "category": "Enemies"
     },
     {
       "title": "Blocks",
       "file": "blocks/index.json",
-      "category": "Misc",
-      "render": "renders/gb/super-mario-land-2/blocks.svg"
+      "category": "Misc"
     },
     {
       "title": "Coin",
       "file": "coin/index.json",
-      "category": "Misc",
-      "render": "renders/gb/super-mario-land-2/coin.svg"
+      "category": "Misc"
     },
     {
       "title": "Goal",
       "file": "goal/index.json",
-      "category": "Misc",
-      "render": "renders/gb/super-mario-land-2/goal.svg"
+      "category": "Misc"
     },
     {
       "title": "Map",
       "file": "map/index.json",
-      "category": "Map",
-      "render": "renders/gb/super-mario-land-2/map.svg"
+      "category": "Map"
     },
     {
       "title": "Spikey",
       "file": "spikey/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/spikey.svg"
+      "category": "Enemies"
     },
     {
       "title": "Mogyo",
       "file": "mogyo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/mogyo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Dondon",
       "file": "dondon/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/dondon.svg"
+      "category": "Enemies"
     },
     {
       "title": "Noko Bombette",
       "file": "noko-bombette/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/noko-bombette.svg"
+      "category": "Enemies"
     },
     {
       "title": "Battle Beetle",
       "file": "battle-beetle/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/battle-beetle.svg"
+      "category": "Enemies"
     },
     {
       "title": "Bibi",
       "file": "bibi/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/bibi.svg"
+      "category": "Enemies"
     },
     {
       "title": "Unera",
       "file": "unera/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/unera.svg"
+      "category": "Enemies"
     },
     {
       "title": "Grubby",
       "file": "grubby/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/grubby.svg"
+      "category": "Enemies"
     },
     {
       "title": "Tamara",
       "file": "tamara/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/tamara.svg"
+      "category": "Enemies"
     },
     {
       "title": "Buichi",
       "file": "buichi/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/buichi.svg"
+      "category": "Enemies"
     },
     {
       "title": "Boo",
       "file": "boo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/boo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Terekuribo",
       "file": "terekuribo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/terekuribo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Masked Ghoul",
       "file": "masked-ghoul/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/masked-ghoul.svg"
+      "category": "Enemies"
     },
     {
       "title": "Kyororo",
       "file": "kyororo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/kyororo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Kurokyura",
       "file": "kurokyura/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/kurokyura.svg"
+      "category": "Enemies"
     },
     {
       "title": "Minikyura",
       "file": "minikyura/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/minikyura.svg"
+      "category": "Enemies"
     },
     {
       "title": "Karakara",
       "file": "karakara/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/karakara.svg"
+      "category": "Enemies"
     },
     {
       "title": "Pikku",
       "file": "pikku/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/pikku.svg"
+      "category": "Enemies"
     },
     {
       "title": "Fireball Boy",
       "file": "fireball-boy/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/fireball-boy.svg"
+      "category": "Enemies"
     },
     {
       "title": "Cheep Cheep",
       "file": "cheep-cheep/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/cheep-cheep.svg"
+      "category": "Enemies"
     },
     {
       "title": "Blurp",
       "file": "blurp/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/blurp.svg"
+      "category": "Enemies"
     },
     {
       "title": "Unibo",
       "file": "unibo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/unibo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Shark",
       "file": "shark/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/shark.svg"
+      "category": "Enemies"
     },
     {
       "title": "Honebon",
       "file": "honebon/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/honebon.svg"
+      "category": "Enemies"
     },
     {
       "title": "Spiny Cheep Cheep",
       "file": "spiny-cheep-cheep/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/spiny-cheep-cheep.svg"
+      "category": "Enemies"
     },
     {
       "title": "Toriuo",
       "file": "toriuo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/toriuo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Aqua Kuribo",
       "file": "aqua-kuribo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/aqua-kuribo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Bullet Bill Cannon",
       "file": "bullet-bill-cannon/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/bullet-bill-cannon.svg"
+      "category": "Enemies"
     },
     {
       "title": "Keipu",
       "file": "keipu/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/keipu.svg"
+      "category": "Enemies"
     },
     {
       "title": "Ant",
       "file": "ant/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/ant.svg"
+      "category": "Enemies"
     },
     {
       "title": "Dokanto",
       "file": "dokanto/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/dokanto.svg"
+      "category": "Enemies"
     },
     {
       "title": "Chikunto",
       "file": "chikunto/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/chikunto.svg"
+      "category": "Enemies"
     },
     {
       "title": "Goronto",
       "file": "goronto/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/goronto.svg"
+      "category": "Enemies"
     },
     {
       "title": "Poro",
       "file": "poro/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/poro.svg"
+      "category": "Enemies"
     },
     {
       "title": "No. 48",
       "file": "no-48/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/no-48.svg"
+      "category": "Enemies"
     },
     {
       "title": "Sutazu",
       "file": "sutazu/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/sutazu.svg"
+      "category": "Enemies"
     },
     {
       "title": "Tosenbo",
       "file": "tosenbo/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/tosenbo.svg"
+      "category": "Enemies"
     },
     {
       "title": "Yashichi",
       "file": "yashichi/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/yashichi.svg"
+      "category": "Enemies"
     },
     {
       "title": "Neiji",
       "file": "neiji/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/neiji.svg"
+      "category": "Enemies"
     },
     {
       "title": "Satellite",
       "file": "satellite/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/satellite.svg"
+      "category": "Enemies"
     },
     {
       "title": "Kiddokatto",
       "file": "kiddokatto/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/kiddokatto.svg"
+      "category": "Enemies"
     },
     {
       "title": "Bullet Bill",
       "file": "bullet-bill/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/bullet-bill.svg"
+      "category": "Enemies"
     },
     {
       "title": "Bear",
       "file": "bear/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/bear.svg"
+      "category": "Enemies"
     },
     {
       "title": "Bomubomu",
       "file": "bomubomu/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/bomubomu.svg"
+      "category": "Enemies"
     },
     {
       "title": "Tatenoko",
       "file": "tatenoko/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/tatenoko.svg"
+      "category": "Enemies"
     },
     {
       "title": "Jack-in-the-Box",
       "file": "jack-in-the-box/index.json",
-      "category": "Enemies",
-      "render": "renders/gb/super-mario-land-2/jack-in-the-box.svg"
+      "category": "Enemies"
     }
   ]
 }

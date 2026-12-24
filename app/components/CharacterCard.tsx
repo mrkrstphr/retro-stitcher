@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { CharacterEntry } from '../catalog';
-import { accentStyle, cleanImage } from '../catalog';
+import { accentStyle } from '../catalog';
 import SystemBadge from './SystemBadge';
 import Thumbnail from './Thumbnail';
 
@@ -20,7 +20,7 @@ export default function CharacterCard({
       className="card flex flex-col overflow-hidden transition-colors hover:border-(--accent)"
     >
       <div className="relative aspect-square border-b-2 border-ink/5 p-5 dark:border-white/5">
-        <Thumbnail src={cleanImage(entry)} className="size-full" />
+        <Thumbnail src={entry.preview} className="size-full" />
         {showGame && <SystemBadge systemId={entry.system.id} className="absolute left-2 top-2" />}
       </div>
       <div className="flex flex-1 flex-col p-3">

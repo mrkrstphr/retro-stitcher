@@ -25,7 +25,6 @@ const rows = argv.flip ? pattern.pattern.map((row) => [...row].reverse()) : patt
 const width = rows[0].length;
 const height = rows.length;
 
-// Square canvas with the sprite centered, matching bin/patternToThumbnail.js.
 const size = Math.max(width, height);
 const offsetX = Math.floor((size - width) / 2);
 const offsetY = Math.floor((size - height) / 2);

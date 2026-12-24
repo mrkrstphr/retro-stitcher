@@ -3,33 +3,27 @@
   "items": [
     {
       "title": "Luigi, Small",
-      "file": "luigi-small/index.json",
-      "render": "renders/nes/super-mario-bros/luigi-small.svg"
+      "file": "luigi-small/index.json"
     },
     {
       "title": "Luigi, Super",
-      "file": "luigi-super/index.json",
-      "render": "renders/nes/super-mario-bros/luigi-super.svg"
+      "file": "luigi-super/index.json"
     },
     {
       "title": "Mario/Luigi, Fire",
-      "file": "mario-luigi-fire/index.json",
-      "render": "renders/nes/super-mario-bros/mario-luigi-fire.svg"
+      "file": "mario-luigi-fire/index.json"
     },
     {
       "title": "Mario, Small",
-      "file": "mario-small/index.json",
-      "render": "renders/nes/super-mario-bros/mario-small.svg"
+      "file": "mario-small/index.json"
     },
     {
       "title": "Mario, Super",
-      "file": "mario-super/index.json",
-      "render": "renders/nes/super-mario-bros/mario-super.svg"
+      "file": "mario-super/index.json"
     },
     {
       "title": "Bowser",
-      "file": "bowser/index.json",
-      "render": "renders/nes/super-mario-bros/bowser.svg"
+      "file": "bowser/index.json"
     }
   ]
 }

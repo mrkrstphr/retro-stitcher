@@ -4,7 +4,6 @@ import { BrowserTitle } from '~/components/BrowserTitle';
 import CollectionCard from '~/components/CollectionCard';
 import {
   accentStyle,
-  cleanImage,
   countPatterns,
   findSystem,
   gameUrl,
@@ -46,7 +45,7 @@ export default function SystemPage({ loaderData: { system } }: Route.ComponentPr
             systemId={system.id}
             title={game.title}
             subtitle={`${game.characters.length} characters · ${countPatterns(game.characters)} patterns`}
-            previews={game.characters.map(cleanImage)}
+            previews={game.characters.map((c) => c.preview)}
           />
         ))}
       </div>

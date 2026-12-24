@@ -19,11 +19,6 @@ export function systemTheme(id: string) {
   return SYSTEM_THEME[id] ?? { short: id.toUpperCase(), color: '#64748b' };
 }
 
-/** The gridless preview when one exists, otherwise the gridded render. */
-export function cleanImage(c: CatalogCharacter) {
-  return c.preview ?? c.render;
-}
-
 export function accentStyle(systemId: string): CSSProperties {
   return { '--accent': systemTheme(systemId).color } as CSSProperties;
 }

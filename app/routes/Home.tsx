@@ -5,7 +5,6 @@ import CollectionCard from '~/components/CollectionCard';
 import Thumbnail from '~/components/Thumbnail';
 import {
   characterEntries,
-  cleanImage,
   countPatterns,
   featured,
   systemCharacters,
@@ -76,7 +75,7 @@ export default function HomePage() {
           <div className="aspect-square rounded-full border-[14px] border-amber-600 bg-white p-[17%] shadow-[inset_0_0_0_5px_rgb(120_53_15/0.25),8px_8px_0_0_rgb(31_29_26/0.1)] [background-image:radial-gradient(rgb(0_0_0/0.08)_1px,transparent_1.2px)] [background-size:8px_8px]">
             <div className="grid size-full grid-cols-2 gap-3">
               {hoop.map((c) => (
-                <Thumbnail key={c.key} src={cleanImage(c)} className="size-full" />
+                <Thumbnail key={c.key} src={c.preview} className="size-full" />
               ))}
             </div>
           </div>
@@ -97,7 +96,7 @@ export default function HomePage() {
                 systemId={system.id}
                 title={system.title}
                 subtitle={`${system.games.length} ${system.games.length === 1 ? 'game' : 'games'} · ${chars.length} characters · ${countPatterns(chars)} patterns`}
-                previews={chars.map(cleanImage)}
+                previews={chars.map((c) => c.preview)}
               />
             );
           })}

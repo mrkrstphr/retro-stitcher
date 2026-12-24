@@ -76,7 +76,8 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
   const preview = fs.readFileSync(path.join(f.root, 'public', character.preview), 'utf8');
   assert.match(preview, /fill="#cf0053"/);
   assert.match(preview, /public\/patterns\/test-system\/test-game\/pixel-guy\/run-01.json/);
-  assert.ok(fs.existsSync(path.join(f.root, 'public', character.render)));
+  assert.equal(Object.hasOwn(character, 'render'), false);
+  assert.ok(!fs.existsSync(path.join(f.root, 'public/renders')));
   assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
 });
 
