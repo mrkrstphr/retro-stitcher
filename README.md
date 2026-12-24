@@ -43,7 +43,8 @@ index. Labels are specific to each game, may contain spaces, and are trimmed;
 empty labels are rejected. Omitting the option preserves an existing category
 and leaves new characters unassigned.
 Source images stay at their original paths; the importer does not crop, resize,
-split sprite sheets, remove backgrounds, or copy source files.
+split sprite sheets, remove backgrounds, or copy source files (see
+[Slicing Sprite Sheets](#slicing-sprite-sheets) for that).
 
 Use `--colorMap path/to/colors.json` to reuse an existing palette, including
 manually chosen DMC colors. This file is extended with any new source colors.
@@ -72,6 +73,55 @@ to check the stitches and DMC colors. To run the importer regression tests:
 npm run test:import
 ```
 
+## Slicing Sprite Sheets
+
+To import a whole sheet, let the slicer find each sprite and ask you about it:
+
+```sh
+npm run slice:sprites -- ~/Downloads/enemies.png \
+    --system gb \
+    --game super-mario-land-2 \
+    --dry-run
+```
+
+For each sprite, in reading order, it draws a preview in the terminal and asks:
+
+- **Character**: a name such as `Battle Beetle`. Existing characters match by
+  slug or title. Press Enter to reuse the previous frame's character. Type `-`
+  to skip the frame, or `+` to join it with the nearest piece not yet named
+  (repeat `+` to keep joining) and see the combined preview.
+- **Frame name**: defaults to the next free `<character>-<n>`. Reusing an
+  existing pattern name asks before replacing it.
+- **Category**: defaults to the character's current category, then to the last
+  one you entered.
+
+After a summary and confirmation, it runs the importer once per character
+(same outputs and palette handling as above) and saves the cropped PNGs to
+`raw/<system>/<game>/<character>/<frame>.png`. Nothing is written until you
+confirm, and Ctrl+C cancels. Answers can also be piped in, one per line.
+
+Frames are offered in reading order: a sprite joins a row when at least half of
+its height lines up with the row's top sprite, so lay sheets out with one
+character per row to get each character's frames together.
+
+Touching pixels form one piece; pieces whose bounding boxes overlap form one
+sprite. When the slicer finds a wrong sprite:
+
+- **Split into pieces** (detached wings, effects, a sword drawn as two tiles):
+  type `+` at the prompt, or rerun with `--gap 2` to join pieces up to 2 empty
+  pixels apart everywhere.
+- **Includes a colored box or cell behind it**: list the box colors with
+  `--background "#0060b8,#5fcde4"`. Transparent pixels are always empty, and the
+  default `auto` treats an opaque top-left pixel as background.
+- **Labels, text, or other junk**: type `-` to skip it.
+- **Two sprites touching each other**: the slicer cannot split them. Skip the
+  frame, crop it by hand, and import it with `npm run import:sprites`.
+
+`--scale` sets the preview size. To run its tests:
+
+```sh
+npm run test:slice
+```
 ## Generating Pattern Files
 
 The lower-level tools remain available for manual workflows. Generate from an image:

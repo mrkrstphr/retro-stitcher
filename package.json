@@ -6,6 +6,8 @@
   "scripts": {
     "import:sprites": "node bin/importSprites.js",
     "test:import": "node --test bin/importSprites.test.js",
+    "slice:sprites": "node bin/sliceSpritesheet.js",
+    "test:slice": "node --test bin/sliceSpritesheet.test.js",
     "test:catalog": "node --test bin/catalog.test.js",
     "build": "react-router build && node bin/ghPagesWorkaround.js",
     "dev": "react-router dev",
