@@ -1,0 +1,8 @@
+{
+  "title": "Spikey",
+  "patterns": [
+    "spikey-1.json",
+    "spikey-2.json",
+    "spikey-ball.json"
+  ]
+}

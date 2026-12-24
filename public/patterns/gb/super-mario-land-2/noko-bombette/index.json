@@ -1,0 +1,8 @@
+{
+  "title": "Noko Bombette",
+  "patterns": [
+    "noko-bombette-1.json",
+    "noko-bombette-2.json",
+    "noko-bombette-3.json"
+  ]
+}

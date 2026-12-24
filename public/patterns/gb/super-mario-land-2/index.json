@@ -114,6 +114,120 @@
       "file": "map/index.json",
       "category": "Map",
       "render": "renders/gb/super-mario-land-2/map.svg"
+    },
+    {
+      "title": "Spikey",
+      "file": "spikey/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/spikey.svg"
+    },
+    {
+      "title": "Mogyo",
+      "file": "mogyo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/mogyo.svg"
+    },
+    {
+      "title": "Dondon",
+      "file": "dondon/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/dondon.svg"
+    },
+    {
+      "title": "Noko Bombette",
+      "file": "noko-bombette/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/noko-bombette.svg"
+    },
+    {
+      "title": "Battle Beetle",
+      "file": "battle-beetle/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/battle-beetle.svg"
+    },
+    {
+      "title": "Bibi",
+      "file": "bibi/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/bibi.svg"
+    },
+    {
+      "title": "Unera",
+      "file": "unera/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/unera.svg"
+    },
+    {
+      "title": "Grubby",
+      "file": "grubby/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/grubby.svg"
+    },
+    {
+      "title": "Tamara",
+      "file": "tamara/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/tamara.svg"
+    },
+    {
+      "title": "Buichi",
+      "file": "buichi/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/buichi.svg"
+    },
+    {
+      "title": "Boo",
+      "file": "boo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/boo.svg"
+    },
+    {
+      "title": "Terekuribo",
+      "file": "terekuribo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/terekuribo.svg"
+    },
+    {
+      "title": "Masked Ghoul",
+      "file": "masked-ghoul/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/masked-ghoul.svg"
+    },
+    {
+      "title": "Kyororo",
+      "file": "kyororo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/kyororo.svg"
+    },
+    {
+      "title": "Kurokyura",
+      "file": "kurokyura/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/kurokyura.svg"
+    },
+    {
+      "title": "Minikyura",
+      "file": "minikyura/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/minikyura.svg"
+    },
+    {
+      "title": "Karakara",
+      "file": "karakara/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/karakara.svg"
+    },
+    {
+      "title": "Pikku",
+      "file": "pikku/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/pikku.svg"
+    },
+    {
+      "title": "Fireball Boy",
+      "file": "fireball-boy/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/fireball-boy.svg"
     }
   ]
 }

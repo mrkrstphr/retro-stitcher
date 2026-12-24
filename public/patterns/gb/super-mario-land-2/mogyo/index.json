@@ -1,0 +1,9 @@
+{
+  "title": "Mogyo",
+  "patterns": [
+    "mogyo-1.json",
+    "mogyo-2.json",
+    "mogyo-3.json",
+    "mogyo-4.json"
+  ]
+}

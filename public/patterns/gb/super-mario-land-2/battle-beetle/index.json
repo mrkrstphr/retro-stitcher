@@ -1,0 +1,10 @@
+{
+  "title": "Battle Beetle",
+  "patterns": [
+    "battle-beetle-1.json",
+    "battle-beetle-2.json",
+    "battle-beetle-3.json",
+    "battle-beetle-4.json",
+    "battle-beetle-5.json"
+  ]
+}

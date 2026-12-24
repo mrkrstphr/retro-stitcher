@@ -1,0 +1,7 @@
+{
+  "title": "Grubby",
+  "patterns": [
+    "grubby-1.json",
+    "grubby-2.json"
+  ]
+}
