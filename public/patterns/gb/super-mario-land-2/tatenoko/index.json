@@ -1,0 +1,10 @@
+{
+  "title": "Tatenoko",
+  "patterns": [
+    "tatenoko-1.json",
+    "tatenoko-2.json",
+    "tatenoko-3.json",
+    "tatenoko-4.json",
+    "tatenoko-5.json"
+  ]
+}

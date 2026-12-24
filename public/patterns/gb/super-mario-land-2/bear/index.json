@@ -1,0 +1,9 @@
+{
+  "title": "Bear",
+  "patterns": [
+    "bear-1.json",
+    "bear-2.json",
+    "bear-3.json",
+    "bear-on-ball.json"
+  ]
+}

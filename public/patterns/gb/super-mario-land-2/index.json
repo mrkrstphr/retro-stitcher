@@ -336,6 +336,60 @@
       "file": "tosenbo/index.json",
       "category": "Enemies",
       "render": "renders/gb/super-mario-land-2/tosenbo.svg"
+    },
+    {
+      "title": "Yashichi",
+      "file": "yashichi/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/yashichi.svg"
+    },
+    {
+      "title": "Neiji",
+      "file": "neiji/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/neiji.svg"
+    },
+    {
+      "title": "Satellite",
+      "file": "satellite/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/satellite.svg"
+    },
+    {
+      "title": "Kiddokatto",
+      "file": "kiddokatto/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/kiddokatto.svg"
+    },
+    {
+      "title": "Bullet Bill",
+      "file": "bullet-bill/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/bullet-bill.svg"
+    },
+    {
+      "title": "Bear",
+      "file": "bear/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/bear.svg"
+    },
+    {
+      "title": "Bomubomu",
+      "file": "bomubomu/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/bomubomu.svg"
+    },
+    {
+      "title": "Tatenoko",
+      "file": "tatenoko/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/tatenoko.svg"
+    },
+    {
+      "title": "Jack-in-the-Box",
+      "file": "jack-in-the-box/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/jack-in-the-box.svg"
     }
   ]
 }
