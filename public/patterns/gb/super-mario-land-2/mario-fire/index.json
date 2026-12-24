@@ -1,14 +1,1 @@
-{
-  "title": "Mario Fire",
-  "patterns": [
-    "fire-mario-stand.json",
-    "fire-mario-crouch.json",
-    "fire-mario-walk-run-1.json",
-    "fire-mario-walk-run-2.json",
-    "fire-mario-walk-run-3.json",
-    "fire-mario-skid.json",
-    "fire-mario-jump.json",
-    "fire-mario-swim-1.json",
-    "fire-mario-swim-2.json"
-  ]
-}
+{"title":"Mario, Fire","patterns":["fire-mario-stand.json","fire-mario-crouch.json","fire-mario-walk-run-1.json","fire-mario-walk-run-2.json","fire-mario-walk-run-3.json","fire-mario-skid.json","fire-mario-jump.json","fire-mario-swim-1.json","fire-mario-swim-2.json"]}

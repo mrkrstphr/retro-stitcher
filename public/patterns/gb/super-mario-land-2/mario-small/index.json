@@ -1,14 +1,1 @@
-{
-  "title": "Mario Small",
-  "patterns": [
-    "small-mario-stand.json",
-    "small-mario-crouch.json",
-    "small-mario-walk-run-1.json",
-    "small-mario-walk-run-2.json",
-    "small-mario-walk-run-3.json",
-    "small-mario-skid.json",
-    "small-mario-jump.json",
-    "small-mario-swim-1.json",
-    "small-mario-swim-2.json"
-  ]
-}
+{"title":"Mario, Small","patterns":["small-mario-stand.json","small-mario-crouch.json","small-mario-walk-run-1.json","small-mario-walk-run-2.json","small-mario-walk-run-3.json","small-mario-skid.json","small-mario-jump.json","small-mario-swim-1.json","small-mario-swim-2.json"]}
