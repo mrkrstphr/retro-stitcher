@@ -1,0 +1,10 @@
+{
+  "title": "Chikunto",
+  "patterns": [
+    "chikunto-1.json",
+    "chikunto-2.json",
+    "chikunto-3.json",
+    "chikunto-4.json",
+    "chikunto-5.json"
+  ]
+}

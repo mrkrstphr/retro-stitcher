@@ -1,0 +1,8 @@
+{
+  "title": "Ant",
+  "patterns": [
+    "ant-1.json",
+    "ant-2.json",
+    "ant-3.json"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Keipu",
+  "patterns": [
+    "keipu-1.json",
+    "keipu-2.json",
+    "keipu-3.json"
+  ]
+}

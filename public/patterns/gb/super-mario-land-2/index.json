@@ -228,6 +228,114 @@
       "file": "fireball-boy/index.json",
       "category": "Enemies",
       "render": "renders/gb/super-mario-land-2/fireball-boy.svg"
+    },
+    {
+      "title": "Cheep Cheep",
+      "file": "cheep-cheep/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/cheep-cheep.svg"
+    },
+    {
+      "title": "Blurp",
+      "file": "blurp/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/blurp.svg"
+    },
+    {
+      "title": "Unibo",
+      "file": "unibo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/unibo.svg"
+    },
+    {
+      "title": "Shark",
+      "file": "shark/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/shark.svg"
+    },
+    {
+      "title": "Honebon",
+      "file": "honebon/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/honebon.svg"
+    },
+    {
+      "title": "Spiny Cheep Cheep",
+      "file": "spiny-cheep-cheep/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/spiny-cheep-cheep.svg"
+    },
+    {
+      "title": "Toriuo",
+      "file": "toriuo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/toriuo.svg"
+    },
+    {
+      "title": "Aqua Kuribo",
+      "file": "aqua-kuribo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/aqua-kuribo.svg"
+    },
+    {
+      "title": "Bullet Bill Cannon",
+      "file": "bullet-bill-cannon/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/bullet-bill-cannon.svg"
+    },
+    {
+      "title": "Keipu",
+      "file": "keipu/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/keipu.svg"
+    },
+    {
+      "title": "Ant",
+      "file": "ant/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/ant.svg"
+    },
+    {
+      "title": "Dokanto",
+      "file": "dokanto/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/dokanto.svg"
+    },
+    {
+      "title": "Chikunto",
+      "file": "chikunto/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/chikunto.svg"
+    },
+    {
+      "title": "Goronto",
+      "file": "goronto/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/goronto.svg"
+    },
+    {
+      "title": "Poro",
+      "file": "poro/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/poro.svg"
+    },
+    {
+      "title": "No. 48",
+      "file": "no-48/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/no-48.svg"
+    },
+    {
+      "title": "Sutazu",
+      "file": "sutazu/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/sutazu.svg"
+    },
+    {
+      "title": "Tosenbo",
+      "file": "tosenbo/index.json",
+      "category": "Enemies",
+      "render": "renders/gb/super-mario-land-2/tosenbo.svg"
     }
   ]
 }
