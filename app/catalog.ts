@@ -81,7 +81,12 @@ export function groupGameEntries(entries: CharacterEntry[]) {
     if (group) group.push(entry);
     else groups.set(title, [entry]);
   }
-  return Array.from(groups, ([title, entries]) => ({ title, entries }));
+  return Array.from(groups, ([title, entries]) => ({
+    title,
+    entries: entries.sort((a, b) =>
+      a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }),
+    ),
+  }));
 }
 
 export function countPatterns(characters: CatalogCharacter[]) {
