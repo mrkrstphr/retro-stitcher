@@ -126,10 +126,10 @@ palette, conflicting symbol assignments, or exhausted symbol pool fails the
 import instead of producing an incomplete pattern.
 
 After importing, inspect the preview and open the character in `npm run dev`
-to check the stitches and DMC colors. To run the importer regression tests:
+to check the stitches and DMC colors. To run the regression tests, including the importer tests:
 
 ```sh
-npm run test:import
+npm test
 ```
 
 ## Slicing Sprite Sheets
@@ -185,10 +185,10 @@ sprite. When the slicer finds a wrong sprite:
 - **Two sprites touching each other**: the slicer cannot split them. Skip the
   frame, crop it by hand, and import it with `npm run import:sprites`.
 
-`--scale` sets the preview size. To run its tests:
+`--scale` sets the preview size. Its tests run as part of the full suite:
 
 ```sh
-npm run test:slice
+npm test
 ```
 ## Generating Pattern Files
 
@@ -224,6 +224,21 @@ node bin/convertImageToCrossStitch.js \
     > public/patterns/xyz/pixel-guy/pixel-guy-run-01.json
 ```
 
+## Testing
+
+Run every test once with `npm test`, or keep Vitest watching for changes with
+`npm run test:watch`. Tests live next to the code they cover:
+
+- `bin/**/*.test.js` runs in Node and covers the scripts.
+- `app/**/*.test.{ts,tsx}` runs in jsdom with
+  [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+  and the [jest-dom](https://github.com/testing-library/jest-dom) matchers, for
+  components and app logic. See `app/components/SizeCalculator.test.tsx` for an
+  example.
+
+Vitest reads `vitest.config.ts`, not `vite.config.js`, so tests don't load the
+React Router plugin or regenerate `public/catalog.json`.
+
 ## Scripts
 
 ### Organizing a game's sprites
@@ -248,7 +263,7 @@ manually. A blank answer preserves an existing category and leaves new entries
 unassigned. The catalog regenerates automatically during development
 and builds.
 
-Run category and catalog regression tests with `npm run test:catalog` (Node 24+).
+Category and catalog regression tests run as part of `npm test`.
 
 #### `bin/generateCatalog.js`
 

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { buildCatalog } from './lib/catalog.js';
 import { gameEntriesFor, groupGameEntries } from '../app/catalog.ts';
 
-test('catalog carries optional game-index categories without changing sprite IDs or URLs', (t) => {
+test('catalog carries optional game-index categories without changing sprite IDs or URLs', () => {
   const publicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-categories-'));
-  t.after(() => fs.rmSync(publicDir, { recursive: true, force: true }));
+  onTestFinished(() => fs.rmSync(publicDir, { recursive: true, force: true }));
   const write = (file, value) => {
     const target = path.join(publicDir, 'patterns', file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -56,9 +56,9 @@ test('uncategorized and empty games retain the flat grid', () => {
 
 test('category names are game-specific labels, not a fixed vocabulary or object keys', () => {
   const entries = [
-    { id: 'a', category: '__proto__' },
-    { id: 'b', category: 'World Map & Land' },
-    { id: 'c', category: '__proto__' },
+    { id: 'a', title: 'A', category: '__proto__' },
+    { id: 'b', title: 'B', category: 'World Map & Land' },
+    { id: 'c', title: 'C', category: '__proto__' },
   ];
   assert.deepEqual(groupGameEntries(entries), [
     { title: '__proto__', entries: [entries[0], entries[2]] },

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { Jimp } from 'jimp';
 import { cropSprite, findSprites, mergeSprites, spriteGap } from './lib/findSprites.js';
 import { renderSprite } from './lib/terminalPreview.js';
@@ -106,9 +106,9 @@ test('terminal preview draws two pixels per cell with a checkerboard for transpa
   assert.equal(renderSprite(image, { scale: 3 }).split('\n').length, 3);
 });
 
-async function fixture(t) {
+async function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-slice-test-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'public'));
   fs.copyFileSync(path.join(repo, 'public/dmc.json'), path.join(root, 'public/dmc.json'));
   const file = path.join(root, 'sheet.png');
@@ -132,8 +132,8 @@ const answers = [
   '',
 ];
 
-test('asks for each frame, then imports characters and saves the source PNGs', async (t) => {
-  const f = await fixture(t);
+test('asks for each frame, then imports characters and saves the source PNGs', async () => {
+  const f = await fixture();
   const result = f.run(answers);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Found .*3.* sprites/);
@@ -151,8 +151,8 @@ test('asks for each frame, then imports characters and saves the source PNGs', a
   assert.ok(!fs.existsSync(path.join(f.raw, 'pixel-guy/frame-3.png')));
 });
 
-test('later runs reuse existing characters, numbering, and categories', async (t) => {
-  const f = await fixture(t);
+test('later runs reuse existing characters, numbering, and categories', async () => {
+  const f = await fixture();
   assert.equal(f.run(answers).status, 0);
   const result = f.run([
     'pixel guy', '', '', '',
@@ -170,8 +170,8 @@ test('later runs reuse existing characters, numbering, and categories', async (t
   assert.deepEqual(items.map((i) => [i.title, i.category]), [['Pixel Guy', 'Hero'], ['Blob', 'Enemies']]);
 });
 
-test('frame names and titles continue the last ones used, across characters and runs', async (t) => {
-  const f = await fixture(t);
+test('frame names and titles continue the last ones used, across characters and runs', async () => {
+  const f = await fixture();
   const first = f.run([
     'Blooper', 'blooper-castle-1', '', 'Enemies',
     '', '', 'Castle Swim 2', '',
@@ -194,8 +194,8 @@ test('frame names and titles continue the last ones used, across characters and 
   assert.match(second.stdout, /Title.*\[Castle Swim 3\]/);
 });
 
-test('+ joins the frame with the nearest unanswered piece before naming it', async (t) => {
-  const f = await fixture(t);
+test('+ joins the frame with the nearest unanswered piece before naming it', async () => {
+  const f = await fixture();
   const result = f.run(['+', 'Pixel Guy', '', '', 'Hero', '-', '']);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Joined the piece at x 5, y 1/);
@@ -205,8 +205,8 @@ test('+ joins the frame with the nearest unanswered piece before naming it', asy
   assert.deepEqual([source.bitmap.width, source.bitmap.height], [5, 2]);
   assert.equal(source.getPixelColor(4, 1) >>> 0, RED);
 });
-test('pattern JSON is written minified, like the pre-commit hook leaves it', async (t) => {
-  const f = await fixture(t);
+test('pattern JSON is written minified, like the pre-commit hook leaves it', async () => {
+  const f = await fixture();
   assert.equal(f.run(answers).status, 0);
   const patterns = path.join(f.root, 'public/patterns');
   const files = Object.keys(snapshot(patterns)).filter((file) => file.endsWith('.json'));
@@ -218,8 +218,8 @@ test('pattern JSON is written minified, like the pre-commit hook leaves it', asy
   assert.match(fs.readFileSync(path.join(f.raw, 'pixel-guy/colormap.json'), 'utf8'), /\n  "/);
 });
 
-test('dry runs, declined imports, and unanswered frames write nothing', async (t) => {
-  const f = await fixture(t);
+test('dry runs, declined imports, and unanswered frames write nothing', async () => {
+  const f = await fixture();
   const before = snapshot(f.root);
   for (const [input, extra, status, message] of [
     [answers, ['--dry-run'], 0, /Dry run finished/],

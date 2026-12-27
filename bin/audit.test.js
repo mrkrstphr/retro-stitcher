@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { auditPatterns } from './lib/audit.js';
 
-function setup(t, files) {
+function setup(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-audit-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  onTestFinished(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const [file, value] of Object.entries(files)) {
     const target = path.join(dir, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -18,8 +18,8 @@ function setup(t, files) {
 
 const pattern = { title: 'Stand', colorMap: { X: '310' }, pattern: [['X']] };
 
-test('a fully indexed tree has no problems', (t) => {
-  const dir = setup(t, {
+test('a fully indexed tree has no problems', () => {
+  const dir = setup({
     'index.json': { items: [{ file: 'gb/index.json' }] },
     'gb/index.json': { items: [{ file: 'game/index.json' }] },
     'gb/game/index.json': { items: [{ file: 'hero/index.json' }] },
@@ -29,8 +29,8 @@ test('a fully indexed tree has no problems', (t) => {
   assert.deepEqual(auditPatterns({ patternsDir: dir }), { files: 5, problems: [] });
 });
 
-test('reports missing, duplicate, unindexed, and invalid files', (t) => {
-  const dir = setup(t, {
+test('reports missing, duplicate, unindexed, and invalid files', () => {
+  const dir = setup({
     'index.json': { items: [{ file: 'gb/index.json' }] },
     'gb/index.json': { items: [{ file: 'game/index.json' }, { file: 'gone/index.json' }] },
     'gb/game/index.json': { items: [{ file: 'hero/index.json' }] },

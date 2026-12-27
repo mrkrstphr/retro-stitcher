@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { Jimp } from 'jimp';
 import { processImage } from './lib/processImage.js';
 import { deltaE2000 } from './lib/colors.js';
@@ -22,9 +22,9 @@ const answer = (...frames) => [
 ];
 const first = { character: 'Pixel Guy' };
 
-async function fixture(t) {
+async function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-import-test-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'public'));
   fs.copyFileSync(path.join(repo, 'public/dmc.json'), path.join(root, 'public/dmc.json'));
   const image = new Jimp({ width: 3, height: 1, color: 0 });
@@ -57,8 +57,8 @@ function snapshot(root) {
   return files;
 }
 
-test('imports through the CLI with correct stitches, indexes, artwork, and catalog', async (t) => {
-  const f = await fixture(t);
+test('imports through the CLI with correct stitches, indexes, artwork, and catalog', async () => {
+  const f = await fixture();
   const result = f.import(['--game-title', 'Test Game'], answer({ ...first, title: 'Running' }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Image 1 of 1.*Run 01\.png, 3×1 px/);
@@ -96,8 +96,8 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
   assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
 });
 
-test('dry run validates actual images and leaves project files untouched', async (t) => {
-  const f = await fixture(t);
+test('dry run validates actual images and leaves project files untouched', async () => {
+  const f = await fixture();
   const before = snapshot(f.root);
   const result = f.import(['--dry-run'], answer({ ...first, category: 'Hero' }));
   assert.equal(result.status, 0, result.stderr);
@@ -105,8 +105,8 @@ test('dry run validates actual images and leaves project files untouched', async
   assert.deepEqual(snapshot(f.root), before);
 });
 
-test('category answer assigns a trimmed game-specific label in the index and catalog', async (t) => {
-  const f = await fixture(t);
+test('category answer assigns a trimmed game-specific label in the index and catalog', async () => {
+  const f = await fixture();
   const result = f.import([], answer({ ...first, category: ' World Map & Land ' }));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'World Map & Land');
@@ -114,8 +114,8 @@ test('category answer assigns a trimmed game-specific label in the index and cat
     .systems[0].games[0].characters[0].category, 'World Map & Land');
 });
 
-test('category answer updates an existing character during batch imports but not dry runs', async (t) => {
-  const f = await fixture(t);
+test('category answer updates an existing character during batch imports but not dry runs', async () => {
+  const f = await fixture();
   assert.equal(f.import([], answer({ ...first, category: 'Hero' })).status, 0);
   const images = ['Jump.png', 'Celebrate.png'].map((name) => {
     const file = path.join(f.root, name);
@@ -138,8 +138,8 @@ test('category answer updates an existing character during batch imports but not
   assert.equal(character.variants.length, 3);
 });
 
-test('blank category answers leave new characters unassigned and keep existing categories', async (t) => {
-  const f = await fixture(t);
+test('blank category answers leave new characters unassigned and keep existing categories', async () => {
+  const f = await fixture();
   const gameIndex = path.join(f.character, '../index.json');
   let result = f.import([], answer({ ...first, category: '   ' }));
   assert.equal(result.status, 0, result.stderr);
@@ -151,8 +151,8 @@ test('blank category answers leave new characters unassigned and keep existing c
   assert.equal(read(gameIndex).items[0].category, 'Hero');
 });
 
-test('batch and later imports reuse symbols and preserve existing artwork and metadata', async (t) => {
-  const f = await fixture(t);
+test('batch and later imports reuse symbols and preserve existing artwork and metadata', async () => {
+  const f = await fixture();
   const second = path.join(f.root, 'Jump.png');
   const image = new Jimp({ width: 1, height: 1, color: 0xffcbd7ff });
   await image.write(second);
@@ -181,8 +181,8 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
-test('re-imports replace patterns without duplicating the index entry or losing metadata', async (t) => {
-  const f = await fixture(t);
+test('re-imports replace patterns without duplicating the index entry or losing metadata', async () => {
+  const f = await fixture();
   assert.equal(f.import().status, 0);
   const gameIndex = path.join(f.character, '../index.json');
   const characterIndex = path.join(f.character, 'index.json');
@@ -213,8 +213,8 @@ test('re-imports replace patterns without duplicating the index entry or losing 
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
-test('custom palettes retain chosen symbols and DMC assignments', async (t) => {
-  const f = await fixture(t);
+test('custom palettes retain chosen symbols and DMC assignments', async () => {
+  const f = await fixture();
   const palette = path.join(f.root, 'colors.json');
   write(palette, { cf0053: { color: { id: '310' }, symbol: '@' } });
   const result = f.import(['--colorMap', palette]);
@@ -226,8 +226,8 @@ test('custom palettes retain chosen symbols and DMC assignments', async (t) => {
   assert.ok(!fs.existsSync(f.palette));
 });
 
-test('palette generation and legacy conversion emit parseable JSON', async (t) => {
-  const f = await fixture(t);
+test('palette generation and legacy conversion emit parseable JSON', async () => {
+  const f = await fixture();
   const generated = f.run('generateColorMap.js', [f.png]);
   assert.equal(generated.status, 0, generated.stderr);
   const palette = path.join(f.root, 'colors.json');
@@ -240,16 +240,16 @@ test('palette generation and legacy conversion emit parseable JSON', async (t) =
   }
 });
 
-test('symbol allocation resets between calls and invisible RGB does not use a symbol', async (t) => {
-  const f = await fixture(t);
+test('symbol allocation resets between calls and invisible RGB does not use a symbol', async () => {
+  const f = await fixture();
   const first = await processImage(f.png);
   const second = await processImage(f.png);
   assert.deepEqual(second, first);
   assert.equal(Object.keys(first.rawColors).length, 2);
 });
 
-test('conversion errors, empty sprites, and symbol exhaustion never leave output behind', async (t) => {
-  const f = await fixture(t);
+test('conversion errors, empty sprites, and symbol exhaustion never leave output behind', async () => {
+  const f = await fixture();
   const bad = path.join(f.root, 'broken.png');
   fs.writeFileSync(bad, 'not a png');
   const blank = path.join(f.root, 'blank.png');
@@ -269,8 +269,8 @@ test('conversion errors, empty sprites, and symbol exhaustion never leave output
   }
 });
 
-test('the original 15 symbols retain their allocation order', async (t) => {
-  const f = await fixture(t);
+test('the original 15 symbols retain their allocation order', async () => {
+  const f = await fixture();
   const image = new Jimp({ width: 15, height: 1, color: 0 });
   for (let x = 0; x < 15; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
   await image.write(f.png);
@@ -284,8 +284,8 @@ test('the original 15 symbols retain their allocation order', async (t) => {
   assert.ok(pattern.pattern.flat().every((symbol) => symbol === '' || symbol in pattern.colorMap));
 });
 
-test('all 77 symbols produce complete stitches at the expanded palette limit', async (t) => {
-  const f = await fixture(t);
+test('all 77 symbols produce complete stitches at the expanded palette limit', async () => {
+  const f = await fixture();
   const image = new Jimp({ width: 77, height: 1, color: 0 });
   for (let x = 0; x < 77; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
   await image.write(f.png);
@@ -300,8 +300,8 @@ test('all 77 symbols produce complete stitches at the expanded palette limit', a
   assert.equal(Object.keys(read(f.palette)).length, 77);
 });
 
-test('later imports extend a full legacy palette without changing saved assignments', async (t) => {
-  const f = await fixture(t);
+test('later imports extend a full legacy palette without changing saved assignments', async () => {
+  const f = await fixture();
   const image = new Jimp({ width: 15, height: 1, color: 0 });
   for (let x = 0; x < 15; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
   await image.write(f.png);
@@ -331,8 +331,8 @@ test('later imports extend a full legacy palette without changing saved assignme
   assert.deepEqual(read(f.palette), palette);
 });
 
-test('new assignments skip alphanumeric symbols already reserved by custom palettes', async (t) => {
-  const f = await fixture(t);
+test('new assignments skip alphanumeric symbols already reserved by custom palettes', async () => {
+  const f = await fixture();
   const symbols = ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡', 'A'];
   const palette = path.join(f.root, 'colors.json');
   const saved = Object.fromEntries(symbols.map((symbol, i) => [
@@ -347,8 +347,8 @@ test('new assignments skip alphanumeric symbols already reserved by custom palet
   assert.equal(updated.ffcbd7.symbol, 'C');
 });
 
-test('malformed palettes and unknown DMC codes are rejected without writes', async (t) => {
-  const f = await fixture(t);
+test('malformed palettes and unknown DMC codes are rejected without writes', async () => {
+  const f = await fixture();
   const palette = path.join(f.root, 'colors.json');
   for (const value of [
     null, [], { cf0053: { color: { id: 'not-a-dmc-code' }, symbol: '$' } },
@@ -362,8 +362,8 @@ test('malformed palettes and unknown DMC codes are rejected without writes', asy
   }
 });
 
-test('invalid inputs and conflicting symbols fail without writes', async (t) => {
-  const f = await fixture(t);
+test('invalid inputs and conflicting symbols fail without writes', async () => {
+  const f = await fixture();
   const palette = path.join(f.root, 'colors.json');
   write(palette, {
     cf0053: { color: { id: '150' }, symbol: '$' },
@@ -383,8 +383,8 @@ test('invalid inputs and conflicting symbols fail without writes', async (t) => 
   }
 });
 
-test('refuses to extend an existing character without its palette', async (t) => {
-  const f = await fixture(t);
+test('refuses to extend an existing character without its palette', async () => {
+  const f = await fixture();
   assert.equal(f.import().status, 0);
   fs.unlinkSync(f.palette);
   const next = path.join(f.root, 'next.png');
@@ -396,8 +396,8 @@ test('refuses to extend an existing character without its palette', async (t) =>
   assert.deepEqual(snapshot(f.root), before);
 });
 
-test('rolls back files if writing the catalog fails', async (t) => {
-  const f = await fixture(t);
+test('rolls back files if writing the catalog fails', async () => {
+  const f = await fixture();
   fs.mkdirSync(path.join(f.root, 'public/patterns'));
   write(path.join(f.root, 'public/patterns/index.json'), {
     title: 'Systems', items: [{ file: 'broken/index.json' }],
@@ -431,8 +431,8 @@ async function sprite(file, hexes) {
   return file;
 }
 
-test('distinct source colors get distinct threads, near-identical ones may share', async (t) => {
-  const f = await fixture(t);
+test('distinct source colors get distinct threads, near-identical ones may share', async () => {
+  const f = await fixture();
   await sprite(f.png, ['007800', '00b800', '00f800', '000000', '000001']);
   const { rawColors, warnings } = await processImage(f.png);
   const ids = (hexes) => hexes.map((hex) => rawColors[hex].color.id);
@@ -441,8 +441,8 @@ test('distinct source colors get distinct threads, near-identical ones may share
   assert.ok(warnings.some((w) => w.startsWith('#00f800') && /weak match/.test(w)));
 });
 
-test('new colors avoid threads already used by the saved palette', async (t) => {
-  const f = await fixture(t);
+test('new colors avoid threads already used by the saved palette', async () => {
+  const f = await fixture();
   await sprite(f.png, ['00b800']);
   const saved = { '00a000': { color: { id: '703', name: 'Chartreuse', hex: '#7bb547' }, symbol: '$' } };
   const { rawColors, warnings } = await processImage(f.png, saved);
@@ -451,8 +451,8 @@ test('new colors avoid threads already used by the saved palette', async (t) => 
   assert.ok(warnings.some((w) => /nearest thread 703 is used by another color/.test(w)));
 });
 
-test('game overrides set new colors and warn when a saved palette disagrees', async (t) => {
-  const f = await fixture(t);
+test('game overrides set new colors and warn when a saved palette disagrees', async () => {
+  const f = await fixture();
   const overrides = path.join(f.root, 'raw/test-system/test-game/dmc-overrides.json');
   fs.mkdirSync(path.dirname(overrides), { recursive: true });
   write(overrides, { '#CF0053': '310' });
@@ -468,8 +468,8 @@ test('game overrides set new colors and warn when a saved palette disagrees', as
   assert.equal(read(f.palette).cf0053.color.id, '310');
 });
 
-test('invalid or missing override files fail without writes', async (t) => {
-  const f = await fixture(t);
+test('invalid or missing override files fail without writes', async () => {
+  const f = await fixture();
   const overrides = path.join(f.root, 'overrides.json');
   for (const [value, message] of [
     [{ cf0053: 'not-a-dmc-code' }, /Unknown DMC color/],
@@ -489,8 +489,8 @@ test('invalid or missing override files fail without writes', async (t) => {
   assert.match(result.stderr, /Overrides file not found/);
 });
 
-test('one run can import images into several characters', async (t) => {
-  const f = await fixture(t);
+test('one run can import images into several characters', async () => {
+  const f = await fixture();
   const blob = path.join(f.root, 'blob-walk.png');
   await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(blob);
   const result = f.run('importSprites.js', [f.png, blob, ...args],
@@ -504,8 +504,8 @@ test('one run can import images into several characters', async (t) => {
   assert.match(result.stdout, /Imported: Pixel Guy, Blob\./);
 });
 
-test('names already used in the batch are asked again, and existing characters match by title', async (t) => {
-  const f = await fixture(t);
+test('names already used in the batch are asked again, and existing characters match by title', async () => {
+  const f = await fixture();
   const result = f.run('importSprites.js', [f.png, f.png, ...args],
     [...answer(first).slice(0, -1), 'pixel guy', 'run-01', '', '', '', '']);
   assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -514,8 +514,8 @@ test('names already used in the batch are asked again, and existing characters m
   assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, ['run-01.json', 'run-02.json']);
 });
 
-test('skipped images, declined imports, and unanswered prompts write nothing', async (t) => {
-  const f = await fixture(t);
+test('skipped images, declined imports, and unanswered prompts write nothing', async () => {
+  const f = await fixture();
   const before = snapshot(f.root);
   for (const [answers, status, message] of [
     [['-'], 0, /Every frame was skipped/],
@@ -529,8 +529,8 @@ test('skipped images, declined imports, and unanswered prompts write nothing', a
   }
 });
 
-test('legacy converters accept overrides and keep warnings out of stdout', async (t) => {
-  const f = await fixture(t);
+test('legacy converters accept overrides and keep warnings out of stdout', async () => {
+  const f = await fixture();
   await sprite(f.png, ['00f800']);
   const overrides = path.join(f.root, 'overrides.json');
   write(overrides, { '00f800': '702' });
@@ -543,8 +543,8 @@ test('legacy converters accept overrides and keep warnings out of stdout', async
   assert.match(plain.stderr, /weak match/);
 });
 
-test('rematch updates palettes, patterns, and previews from source images', async (t) => {
-  const f = await fixture(t);
+test('rematch updates palettes, patterns, and previews from source images', async () => {
+  const f = await fixture();
   assert.equal(f.import().status, 0);
   const raw = path.dirname(f.palette);
   fs.copyFileSync(f.png, path.join(raw, 'run-01.png'));
