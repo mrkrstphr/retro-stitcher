@@ -18,6 +18,10 @@ maps source colors to DMC threads.
 To add sprites, fix a pattern, or work on the site, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## License
+
+RetroStitcher is released under the [MIT License](LICENSE).
+
 [react router]: https://reactrouter.com/
 [vite]: https://vite.dev/
 [tailwind css]: https://tailwindcss.com/
