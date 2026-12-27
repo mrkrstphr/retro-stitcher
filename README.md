@@ -1,4 +1,9 @@
-# RetroStitcher
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.svg">
+    <img alt="RetroStitcher" src="public/logo.svg" width="600">
+  </picture>
+</h1>
 
 RetroStitcher is a collection of free cross stitch patterns of classic video
 game sprites, each with a DMC floss list, stitch counts, and a printable
