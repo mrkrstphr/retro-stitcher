@@ -1,9 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { BrowserTitle } from '~/components/BrowserTitle';
 import CharacterCard from '~/components/CharacterCard';
 import CollectionCard from '~/components/CollectionCard';
 import Thumbnail from '~/components/Thumbnail';
 import { characterEntries, countPatterns, featured, systemCharacters, systemUrl } from '~/catalog';
+import type { CharacterEntry } from '~/catalog';
+import { classNames } from '~/lib';
 import { useCatalog } from '~/hooks/useRootData';
 
 const STEPS = [
@@ -26,6 +29,40 @@ function Stat({ value, label }: { value: number; label: string }) {
     <div>
       <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
       <dd className="font-pixel text-3xl">{value}</dd>
+    </div>
+  );
+}
+
+/** The hero's embroidery hoop, crossfading through featured sprites one at a time. */
+function Hoop({ sprites }: { sprites: CharacterEntry[] }) {
+  const [index, setIndex] = useState(0);
+  const count = sprites.length;
+
+  useEffect(() => {
+    if (count < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), 3000);
+    return () => clearInterval(id);
+  }, [count]);
+
+  return (
+    <div className="relative mx-auto w-full max-w-sm" aria-hidden>
+      <div className="absolute -top-4 left-1/2 z-10 h-7 w-12 -translate-x-1/2 rounded-md border-2 border-amber-900/30 bg-amber-700" />
+      <div className="aspect-square rounded-full border-[14px] border-amber-600 bg-white p-[17%] shadow-[inset_0_0_0_5px_rgb(120_53_15/0.25),8px_8px_0_0_rgb(31_29_26/0.1)] [background-image:radial-gradient(rgb(0_0_0/0.08)_1px,transparent_1.2px)] [background-size:8px_8px]">
+        <div className="relative size-full">
+          {sprites.map((entry, i) => (
+            <Thumbnail
+              key={entry.key}
+              src={entry.preview}
+              className={classNames(
+                'absolute inset-0 size-full transition-opacity duration-500',
+                i === index ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -67,16 +104,7 @@ export default function HomePage() {
           </dl>
         </div>
 
-        <div className="relative mx-auto w-full max-w-sm" aria-hidden>
-          <div className="absolute -top-4 left-1/2 z-10 h-7 w-12 -translate-x-1/2 rounded-md border-2 border-amber-900/30 bg-amber-700" />
-          <div className="aspect-square rounded-full border-[14px] border-amber-600 bg-white p-[17%] shadow-[inset_0_0_0_5px_rgb(120_53_15/0.25),8px_8px_0_0_rgb(31_29_26/0.1)] [background-image:radial-gradient(rgb(0_0_0/0.08)_1px,transparent_1.2px)] [background-size:8px_8px]">
-            <div className="grid size-full grid-cols-2 gap-3">
-              {hoop.map((c) => (
-                <Thumbnail key={c.key} src={c.preview} className="size-full" />
-              ))}
-            </div>
-          </div>
-        </div>
+        <Hoop sprites={hoop} />
       </section>
 
       <section aria-labelledby="systems-heading" className="py-8">
