@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "import:sprites": "node bin/importSprites.js",
+    "rematch:colors": "node bin/rematchColors.js",
     "test:import": "node --test bin/importSprites.test.js",
     "slice:sprites": "node bin/sliceSpritesheet.js",
     "test:slice": "node --test bin/sliceSpritesheet.test.js",

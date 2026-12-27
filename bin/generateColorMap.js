@@ -3,6 +3,7 @@ import { head } from 'ramda';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs/yargs';
 import { processImage } from './lib/processImage.js';
+import { readOverrides } from './lib/colors.js';
 
 const argv = yargs(hideBin(process.argv)).argv;
 
@@ -13,8 +14,11 @@ if (!inputFile) {
   process.exit(1);
 }
 
-processImage(inputFile)
+const overrides = argv.overrides ? readOverrides(argv.overrides) : {};
+
+processImage(inputFile, undefined, undefined, { overrides })
   .then((pattern) => {
+    pattern.warnings.forEach((warning) => console.warn(`Warning: ${warning}`));
     console.log(JSON.stringify(pattern.rawColors));
   })
   .catch((e) => {

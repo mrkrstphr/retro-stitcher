@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { Jimp } from 'jimp';
 import { processImage } from './lib/processImage.js';
+import { deltaE2000 } from './lib/colors.js';
 
 const repo = path.resolve(import.meta.dirname, '..');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -388,4 +389,133 @@ test('rolls back files if writing the catalog fails', async (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Import failed/);
   assert.deepEqual(snapshot(f.root), before);
+});
+
+test('CIEDE2000 matches published reference values', () => {
+  // Sharma, Wu & Dalal (2005) test data
+  for (const [a, b, expected] of [
+    [[50, 2.6772, -79.7751], [50, 0, -82.7485], 2.0425],
+    [[50, 0, 0], [50, -1, 2], 2.3669],
+    [[50, 2.5, 0], [73, 25, -18], 27.1492],
+    [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644],
+    [[2.0776, 0.0795, -1.135], [0.9033, -0.0636, -0.5514], 0.9082],
+  ]) {
+    assert.equal(deltaE2000(a, b).toFixed(4), expected.toFixed(4));
+  }
+});
+
+async function sprite(file, hexes) {
+  const image = new Jimp({ width: hexes.length, height: 1, color: 0 });
+  hexes.forEach((hex, x) => image.setPixelColor(((parseInt(hex, 16) << 8) | 0xff) >>> 0, x, 0));
+  await image.write(file);
+  return file;
+}
+
+test('distinct source colors get distinct threads, near-identical ones may share', async (t) => {
+  const f = await fixture(t);
+  await sprite(f.png, ['007800', '00b800', '00f800', '000000', '000001']);
+  const { rawColors, warnings } = await processImage(f.png);
+  const ids = (hexes) => hexes.map((hex) => rawColors[hex].color.id);
+  assert.deepEqual(ids(['007800', '00b800', '00f800']), ['905', '703', '704']);
+  assert.deepEqual(ids(['000000', '000001']), ['310', '310']);
+  assert.ok(warnings.some((w) => w.startsWith('#00f800') && /weak match/.test(w)));
+});
+
+test('new colors avoid threads already used by the saved palette', async (t) => {
+  const f = await fixture(t);
+  await sprite(f.png, ['00b800']);
+  const saved = { '00a000': { color: { id: '703', name: 'Chartreuse', hex: '#7bb547' }, symbol: '$' } };
+  const { rawColors, warnings } = await processImage(f.png, saved);
+  assert.notEqual(rawColors['00b800'].color.id, '703');
+  assert.equal(rawColors['00a000'].color.id, '703');
+  assert.ok(warnings.some((w) => /nearest thread 703 is used by another color/.test(w)));
+});
+
+test('game overrides set new colors and warn when a saved palette disagrees', async (t) => {
+  const f = await fixture(t);
+  const overrides = path.join(f.root, 'raw/test-system/test-game/dmc-overrides.json');
+  fs.mkdirSync(path.dirname(overrides), { recursive: true });
+  write(overrides, { '#CF0053': '310' });
+  let result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(f.palette).cf0053.color.id, '310');
+  assert.equal(read(path.join(f.character, 'run-01.json')).colorMap.$, '310');
+
+  write(overrides, { cf0053: '150' });
+  result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /#cf0053: saved palette uses DMC 310, but overrides say 150/);
+  assert.equal(read(f.palette).cf0053.color.id, '310');
+});
+
+test('invalid or missing override files fail without writes', async (t) => {
+  const f = await fixture(t);
+  const overrides = path.join(f.root, 'overrides.json');
+  for (const [value, message] of [
+    [{ cf0053: 'not-a-dmc-code' }, /Unknown DMC color/],
+    [{ purple: '310' }, /Invalid override color/],
+    [[], /Overrides must be an object/],
+  ]) {
+    write(overrides, value);
+    const before = snapshot(f.root);
+    const result = f.import('--overrides', overrides);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+  fs.rmSync(overrides);
+  const result = f.import('--overrides', overrides);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Overrides file not found/);
+});
+
+test('legacy converters accept overrides and keep warnings out of stdout', async (t) => {
+  const f = await fixture(t);
+  await sprite(f.png, ['00f800']);
+  const overrides = path.join(f.root, 'overrides.json');
+  write(overrides, { '00f800': '702' });
+  const converted = f.run('convertImageToCrossStitch.js', [f.png, '--overrides', overrides]);
+  assert.equal(converted.status, 0, converted.stderr);
+  assert.deepEqual(JSON.parse(converted.stdout).colorMap, { $: '702' });
+  const plain = f.run('generateColorMap.js', [f.png]);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(JSON.parse(plain.stdout)['00f800'].color.id, '704');
+  assert.match(plain.stderr, /weak match/);
+});
+
+test('rematch updates palettes, patterns, and previews from source images', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.import().status, 0);
+  const raw = path.dirname(f.palette);
+  fs.copyFileSync(f.png, path.join(raw, 'run-01.png'));
+  const palette = read(f.palette);
+  palette.cf0053.color = { id: '310', name: 'Black', hex: '#000000' };
+  write(f.palette, palette);
+  const patternFile = path.join(f.character, 'run-01.json');
+  const pattern = read(patternFile);
+  pattern.colorMap.$ = '310';
+  write(patternFile, pattern);
+  const rematch = (...extra) => f.run('rematchColors.js',
+    ['--system', 'test-system', '--game', 'test-game', ...extra]);
+
+  const before = snapshot(f.root);
+  let result = rematch('--dry-run');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /\$ 310 → 150/);
+  assert.deepEqual(snapshot(f.root), before);
+
+  result = rematch();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(f.palette).cf0053.color.id, '150');
+  assert.deepEqual(read(patternFile).colorMap, { $: '150', '=': '151' });
+  assert.deepEqual(read(patternFile).pattern, pattern.pattern);
+  const preview = fs.readFileSync(
+    path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg'), 'utf8');
+  assert.match(preview, /fill="#cf0053"/);
+  assert.match(preview, /from public\/patterns\/test-system\/test-game\/pixel-guy\/run-01.json/);
+
+  fs.rmSync(path.join(raw, 'run-01.png'));
+  result = rematch();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /run-01.json has no source PNG/);
 });

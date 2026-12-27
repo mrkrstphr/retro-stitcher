@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs/yargs';
 import { processImage } from './lib/processImage.js';
+import { readOverrides } from './lib/colors.js';
 import { writeCatalog } from './lib/catalog.js';
 
 const argv = yargs(hideBin(process.argv))
@@ -19,6 +20,7 @@ const argv = yargs(hideBin(process.argv))
   .option('category', { type: 'string', requiresArg: true, describe: 'Set or update the character category in the game index' })
   .option('title', { type: 'string', array: true, describe: 'Pattern title; repeat once per image, in order' })
   .option('colorMap', { type: 'string', describe: 'Shared palette to load and extend' })
+  .option('overrides', { type: 'string', requiresArg: true, describe: 'Game-wide DMC overrides (default raw/<system>/<game>/dmc-overrides.json)' })
   .option('dry-run', { type: 'boolean', default: false, describe: 'Validate and list changes without writing' })
   .demandCommand(1)
   .strict()
@@ -48,6 +50,11 @@ async function main() {
   const [system, game, character] = ids;
   const characterDir = path.join(publicDir, 'patterns', ...ids);
   const paletteFile = path.resolve(argv.colorMap ?? path.join('raw', ...ids, 'colormap.json'));
+  const overridesFile = path.resolve(argv.overrides ?? path.join('raw', system, game, 'dmc-overrides.json'));
+  if (argv.overrides !== undefined && !fs.existsSync(overridesFile)) {
+    throw new Error(`Overrides file not found: ${argv.overrides}`);
+  }
+  const overrides = fs.existsSync(overridesFile) ? readOverrides(overridesFile) : {};
   const pending = new Map();
   const plan = (file, contents) => {
     if (pending.has(file)) throw new Error(`Conflicting output paths: ${file}`);
@@ -98,8 +105,11 @@ async function main() {
   }
   if (variants.some((v) => v.file === paletteFile)) throw new Error('Palette path conflicts with an input image');
   for (const variant of variants) {
-    const { rawColors, ...pattern } = await processImage(variant.file, palette, variant.title);
+    const { rawColors, warnings, ...pattern } = await processImage(
+      variant.file, palette, variant.title, { overrides },
+    );
     palette = rawColors;
+    for (const warning of warnings) console.warn(`Warning (${path.basename(variant.file)}): ${warning}`);
     if (!pattern.pattern.some((row) => row.some(Boolean))) {
       throw new Error(`Sprite contains no visible pixels: ${variant.file}`);
     }

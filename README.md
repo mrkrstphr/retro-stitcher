@@ -25,8 +25,9 @@ Remove `--dry-run` to write the import. The command:
 
 - Converts each PNG to `public/patterns/<system>/<game>/<character>/<filename>.json`.
 - Loads and extends `raw/<system>/<game>/<character>/colormap.json`, creating it
-  for a new character. Colors map to the nearest DMC RGB color; the saved palette
-  keeps symbols consistent across batches.
+  for a new character. New colors map to DMC threads as described in
+  [Thread matching](#thread-matching); the saved palette keeps symbols and
+  threads consistent across batches.
 - Creates or extends the system, game, and character indexes, preserving existing
   entries and metadata.
 - Generates a missing preview in `public/previews/` from the first input image.
@@ -52,6 +53,57 @@ manually chosen DMC colors. This file is extended with any new source colors.
 When importing into an older character without a saved default palette, this
 option must point to its original palette to preserve symbol assignments.
 Keep the palette with the source images in version control.
+
+### Thread matching
+
+New source colors are matched to DMC threads by CIEDE2000, a perceptual color
+difference, rather than raw RGB distance. A sprite's new colors are matched as
+a group: two clearly different source colors never share a thread, including
+threads already used in the saved palette. Near-identical colors (such as
+`#000000` and `#000001`) may still share one. When a color's nearest thread is
+taken, the color whose next-best option is worst keeps it, and the others get
+their next-best thread.
+
+The importer prints a warning (without failing) when a color's nearest thread
+was taken by another color, or when the best match is weak (CIEDE2000 above 8).
+Check those colors in the preview.
+
+To pick a thread yourself for every character in a game, add
+`raw/<system>/<game>/dmc-overrides.json`, which maps source colors to DMC IDs:
+
+```json
+{
+  "00b800": "701",
+  "00f800": "704"
+}
+```
+
+Overrides apply when a color is first added to a character's palette, and the
+importer loads the file automatically (`--overrides path/to/file.json` uses a
+different one). Saved palettes are never changed. If a saved palette disagrees
+with an override, the importer warns; edit that character's `colormap.json` to
+switch threads. Also re-import or edit any existing patterns that use that symbol.
+`convertImageToCrossStitch.js` and `generateColorMap.js` accept the same
+`--overrides` option.
+
+### Re-matching a game's colors
+
+After changing the matching or a game's overrides, update existing characters
+with:
+
+```sh
+npm run rematch:colors -- --system snes --game super-mario-world --dry-run
+```
+
+It re-matches every saved palette in the game, keeping symbols, and updates
+pattern color maps, previews, and the catalog. Stitches and titles are not
+changed. Remove `--dry-run` to write the changes, and add `--character <slug>`
+to limit them. Each pattern needs its source PNG somewhere in
+`raw/<system>/<game>/` (same filename): the image tells the script which source
+color each symbol stands for, which also handles patterns imported with another
+character's palette. Patterns without a matching PNG are skipped with a warning.
+Manual thread edits in pattern files are replaced; put them in
+`dmc-overrides.json` to keep them.
 
 Re-importing a filename replaces that pattern without adding a duplicate index
 entry. Different filenames create new variants; duplicate filenames within one
