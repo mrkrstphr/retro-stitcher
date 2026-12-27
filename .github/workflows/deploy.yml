@@ -1,4 +1,4 @@
-name: Deploy to gh-pages
+name: CI and deploy to gh-pages
 
 on:
   push:
@@ -7,22 +7,37 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  ci:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      deploy: ${{ steps.changes.outputs.deploy }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          # Full history, so the whole push can be diffed below
+          fetch-depth: 0
+      - name: Check for changes that affect the site
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        # Manual runs, and pushes whose base commit can't be found, always deploy
+        run: |
+          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- \
+            app public package.json package-lock.json \
+            vite.config.js react-router.config.ts tsconfig.json \
+            bin/ghPagesWorkaround.js bin/lib/catalog.js \
+            .github/workflows/deploy.yml
+          then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install dependencies
         run: npm ci
       - name: Lint
@@ -36,11 +51,29 @@ jobs:
       - name: Build
         run: npm run build
       - name: Setup Pages
+        if: steps.changes.outputs.deploy == 'true'
         uses: actions/configure-pages@v6
       - name: Upload artifact
+        if: steps.changes.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: 'build/client'
+
+  deploy:
+    needs: ci
+    if: needs.ci.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # Only on this job, so a push that doesn't deploy can't cancel one that does
+    concurrency:
+      group: 'pages'
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
