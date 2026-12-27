@@ -10,6 +10,8 @@
     "slice:sprites": "node bin/sliceSpritesheet.js",
     "test:slice": "node --test bin/sliceSpritesheet.test.js",
     "test:catalog": "node --test bin/catalog.test.js",
+    "audit": "node bin/audit.js",
+    "test:audit": "node --test bin/audit.test.js",
     "build": "react-router build && node bin/ghPagesWorkaround.js",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
