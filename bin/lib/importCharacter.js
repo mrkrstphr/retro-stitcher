@@ -19,8 +19,18 @@ const displayTitle = (slug) => slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) 
  * frames: [{ file, name, title }], where name is the pattern slug.
  */
 export async function importCharacter({
-  root = process.cwd(), system, game, character, frames,
-  systemTitle, gameTitle, characterTitle, category, colorMap, overrides: overridesPath, dryRun = false,
+  root = process.cwd(),
+  system,
+  game,
+  character,
+  frames,
+  systemTitle,
+  gameTitle,
+  characterTitle,
+  category,
+  colorMap,
+  overrides: overridesPath,
+  dryRun = false,
 }) {
   const publicDir = path.join(root, 'public');
   const dmc = JSON.parse(fs.readFileSync(path.join(publicDir, 'dmc.json'), 'utf8'));
@@ -36,7 +46,10 @@ export async function importCharacter({
   }
   const characterDir = path.join(publicDir, 'patterns', ...ids);
   const paletteFile = path.resolve(root, colorMap ?? path.join('raw', ...ids, 'colormap.json'));
-  const overridesFile = path.resolve(root, overridesPath ?? path.join('raw', system, game, 'dmc-overrides.json'));
+  const overridesFile = path.resolve(
+    root,
+    overridesPath ?? path.join('raw', system, game, 'dmc-overrides.json'),
+  );
   if (overridesPath !== undefined && !fs.existsSync(overridesFile)) {
     throw new Error(`Overrides file not found: ${overridesPath}`);
   }
@@ -66,9 +79,13 @@ export async function importCharacter({
     gameTitle || displayTitle(game),
     characterTitle || displayTitle(character),
   ];
-  const indexes = indexPaths.map((file, i) => readIndex(file, titles[i], i === 3 ? 'patterns' : 'items'));
+  const indexes = indexPaths.map((file, i) =>
+    readIndex(file, titles[i], i === 3 ? 'patterns' : 'items'),
+  );
   if (indexes[3].patterns.length && !fs.existsSync(paletteFile)) {
-    throw new Error('Existing character has no saved palette. Supply --colorMap to preserve its symbols.');
+    throw new Error(
+      'Existing character has no saved palette. Supply --colorMap to preserve its symbols.',
+    );
   }
   let palette = fs.existsSync(paletteFile) ? JSON.parse(fs.readFileSync(paletteFile, 'utf8')) : {};
   if (!palette || typeof palette !== 'object' || Array.isArray(palette)) {
@@ -89,13 +106,18 @@ export async function importCharacter({
   if (new Set(variants.map((v) => v.output)).size !== variants.length) {
     throw new Error('Frames resolve to duplicate pattern names');
   }
-  if (variants.some((v) => v.file === paletteFile)) throw new Error('Palette path conflicts with an input image');
+  if (variants.some((v) => v.file === paletteFile))
+    throw new Error('Palette path conflicts with an input image');
   for (const variant of variants) {
     const { rawColors, warnings, ...pattern } = await processImage(
-      variant.file, palette, variant.title, { overrides },
+      variant.file,
+      palette,
+      variant.title,
+      { overrides },
     );
     palette = rawColors;
-    for (const warning of warnings) console.warn(`Warning (${path.basename(variant.file)}): ${warning}`);
+    for (const warning of warnings)
+      console.warn(`Warning (${path.basename(variant.file)}): ${warning}`);
     if (!pattern.pattern.some((row) => row.some(Boolean))) {
       throw new Error(`Sprite contains no visible pixels: ${variant.file}`);
     }
@@ -117,11 +139,15 @@ export async function importCharacter({
       const sample = path.join(staging, 'pattern.json');
       fs.writeFileSync(sample, pending.get(variants[0].output));
       const output = path.join(staging, 'preview.svg');
-      const result = spawnSync(process.execPath, [
-        path.join(import.meta.dirname, '..', 'patternToPreview.js'), sample, '--output', output,
-      ], { cwd: root, encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(`Artwork generation failed: ${result.stderr || result.error}`);
-      const svg = fs.readFileSync(output, 'utf8')
+      const result = spawnSync(
+        process.execPath,
+        [path.join(import.meta.dirname, '..', 'patternToPreview.js'), sample, '--output', output],
+        { cwd: root, encoding: 'utf8' },
+      );
+      if (result.status !== 0)
+        throw new Error(`Artwork generation failed: ${result.stderr || result.error}`);
+      const svg = fs
+        .readFileSync(output, 'utf8')
         .replace(sample, path.relative(root, variants[0].output));
       plan(previewFile, svg);
     }

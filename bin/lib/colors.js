@@ -34,7 +34,10 @@ export function loadDmc(file = './public/dmc.json') {
   const key = path.resolve(file);
   if (!dmcCache.has(key)) {
     const colors = Object.values(JSON.parse(fs.readFileSync(key, 'utf8')));
-    dmcCache.set(key, colors.map((color) => ({ color, lab: hexToLab(color.hex) })));
+    dmcCache.set(
+      key,
+      colors.map((color) => ({ color, lab: hexToLab(color.hex) })),
+    );
   }
   return dmcCache.get(key);
 }
@@ -51,7 +54,7 @@ export function hexToLab(hex) {
   const x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) / 0.95047;
   const y = lr * 0.2126729 + lg * 0.7151522 + lb * 0.072175;
   const z = (lr * 0.0193339 + lg * 0.119192 + lb * 0.9503041) / 1.08883;
-  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
   const [fx, fy, fz] = [x, y, z].map(f);
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
@@ -86,17 +89,20 @@ export function deltaE2000([L1, a1, b1], [L2, a2, b2]) {
     if (Math.abs(h1p - h2p) > 180) hbarp += hbarp < 360 ? 360 : -360;
     hbarp /= 2;
   }
-  const T = 1
-    - 0.17 * Math.cos((hbarp - 30) * rad)
-    + 0.24 * Math.cos(2 * hbarp * rad)
-    + 0.32 * Math.cos((3 * hbarp + 6) * rad)
-    - 0.2 * Math.cos((4 * hbarp - 63) * rad);
+  const T =
+    1 -
+    0.17 * Math.cos((hbarp - 30) * rad) +
+    0.24 * Math.cos(2 * hbarp * rad) +
+    0.32 * Math.cos((3 * hbarp + 6) * rad) -
+    0.2 * Math.cos((4 * hbarp - 63) * rad);
   const SL = 1 + (0.015 * (Lbarp - 50) ** 2) / Math.sqrt(20 + (Lbarp - 50) ** 2);
   const SC = 1 + 0.045 * Cbarp;
   const SH = 1 + 0.015 * Cbarp * T;
   const Cbarp7 = Cbarp ** 7;
-  const RT = -2 * Math.sqrt(Cbarp7 / (Cbarp7 + 25 ** 7))
-    * Math.sin(60 * Math.exp(-(((hbarp - 275) / 25) ** 2)) * rad);
+  const RT =
+    -2 *
+    Math.sqrt(Cbarp7 / (Cbarp7 + 25 ** 7)) *
+    Math.sin(60 * Math.exp(-(((hbarp - 275) / 25) ** 2)) * rad);
   const l = dLp / SL;
   const c = dCp / SC;
   const h = dHp / SH;
@@ -135,7 +141,8 @@ export function readOverrides(file, dmc = loadDmc()) {
   for (const [key, id] of Object.entries(raw)) {
     const hex = normalizeHex(key);
     if (!hex) throw new Error(`Invalid override color "${key}" in ${file}`);
-    if (!byId.has(String(id))) throw new Error(`Unknown DMC color "${id}" for override ${key} in ${file}`);
+    if (!byId.has(String(id)))
+      throw new Error(`Unknown DMC color "${id}" for override ${key} in ${file}`);
     overrides[hex] = byId.get(String(id));
   }
   return overrides;

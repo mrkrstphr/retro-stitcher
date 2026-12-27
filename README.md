@@ -190,6 +190,7 @@ sprite. When the slicer finds a wrong sprite:
 ```sh
 npm test
 ```
+
 ## Generating Pattern Files
 
 The lower-level tools remain available for manual workflows. Generate from an image:

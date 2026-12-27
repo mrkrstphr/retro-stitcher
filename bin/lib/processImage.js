@@ -17,7 +17,21 @@ function makeColorMap(colors) {
 }
 
 const SYMBOLS = [
-  '$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡',
+  '$',
+  '=',
+  '★',
+  '+',
+  '&',
+  '#',
+  '◉',
+  '∅',
+  '@',
+  '►',
+  '◢',
+  '▣',
+  '◼',
+  '☻',
+  '♡',
   ...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
 ];
 
@@ -32,8 +46,12 @@ export async function processImage(file, defaultColors, title, { overrides = {} 
   }
   const assignments = new Map();
   for (const [hex, entry] of Object.entries(colors)) {
-    if (!/^[0-9a-f]{6}$/.test(hex) || !entry?.symbol ||
-        typeof entry.symbol !== 'string' || typeof entry.color?.id !== 'string') {
+    if (
+      !/^[0-9a-f]{6}$/.test(hex) ||
+      !entry?.symbol ||
+      typeof entry.symbol !== 'string' ||
+      typeof entry.color?.id !== 'string'
+    ) {
       throw new Error(`Invalid color map entry: ${hex}`);
     }
     if (assignments.has(entry.symbol) && assignments.get(entry.symbol) !== entry.color.id) {
@@ -62,8 +80,10 @@ export async function processImage(file, defaultColors, title, { overrides = {} 
   for (const hex of seen) {
     const override = overrides[hex];
     if (hex in colors && override && override.id !== colors[hex].color.id) {
-      warnings.push(`#${hex}: saved palette uses DMC ${colors[hex].color.id}, but overrides say ` +
-        `${override.id}. Edit the palette to apply the override.`);
+      warnings.push(
+        `#${hex}: saved palette uses DMC ${colors[hex].color.id}, but overrides say ` +
+          `${override.id}. Edit the palette to apply the override.`,
+      );
     }
   }
 
@@ -80,8 +100,10 @@ export async function processImage(file, defaultColors, title, { overrides = {} 
     }
     if (match.deltaE > WEAK_MATCH_DELTA_E) notes.push('weak match');
     if (notes.length) {
-      warnings.push(`#${hex} → DMC ${describe(match.color)} (ΔE ${match.deltaE.toFixed(1)}): ` +
-        `${notes.join('; ')}.`);
+      warnings.push(
+        `#${hex} → DMC ${describe(match.color)} (ΔE ${match.deltaE.toFixed(1)}): ` +
+          `${notes.join('; ')}.`,
+      );
     }
   }
 

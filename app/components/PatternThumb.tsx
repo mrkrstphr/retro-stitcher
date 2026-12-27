@@ -35,7 +35,12 @@ export default function PatternThumb({
   );
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className={className} aria-hidden>
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      shapeRendering="crispEdges"
+      className={className}
+      aria-hidden
+    >
       {rects}
     </svg>
   );

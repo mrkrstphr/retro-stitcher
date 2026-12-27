@@ -26,7 +26,12 @@ function Shell({ children }: { children: React.ReactNode }) {
       <header className="z-30 sm:sticky sm:top-0 border-b-2 border-ink/10 bg-paper/90 backdrop-blur dark:border-white/10 dark:bg-slate-950/85 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
           <Link to="/" className="shrink-0" aria-label="RetroStitcher home">
-            <RespImage alt="RetroStitcher" src="/logo.svg" srcDark="/logo-dark.svg" className="h-9" />
+            <RespImage
+              alt="RetroStitcher"
+              src="/logo.svg"
+              srcDark="/logo-dark.svg"
+              className="h-9"
+            />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-1">
             <NavLink to="/browse" className={navClass}>

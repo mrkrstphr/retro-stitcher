@@ -1,4 +1,7 @@
-const CHECKER = [[91, 111, 154], [104, 124, 168]];
+const CHECKER = [
+  [91, 111, 154],
+  [104, 124, 168],
+];
 
 /** Picks the largest whole-pixel scale (up to 4) that fits the terminal. */
 export function fitScale(width, height, columns = 80, rows = 40) {

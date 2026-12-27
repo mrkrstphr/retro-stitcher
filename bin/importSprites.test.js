@@ -16,7 +16,11 @@ const args = ['--system', 'test-system', '--game', 'test-game'];
 // Answers the prompts for each image (character, frame name, [replace,] title, category), then confirms.
 const answer = (...frames) => [
   ...frames.flatMap(({ character = '', name = '', replace, title = '', category = '' } = {}) => [
-    character, name, ...(replace ? ['y'] : []), title, category,
+    character,
+    name,
+    ...(replace ? ['y'] : []),
+    title,
+    category,
   ]),
   '',
 ];
@@ -33,14 +37,23 @@ async function fixture() {
   image.setPixelColor(0xffcbd7ff, 2, 0);
   const png = path.join(root, 'Run 01.png');
   await image.write(png);
-  const run = (script, options, answers = []) => spawnSync(process.execPath, [
-    path.join(repo, 'bin', script), ...options,
-  ], { cwd: root, encoding: 'utf8', timeout: 15000, input: answers.map((a) => `${a}\n`).join('') });
+  const run = (script, options, answers = []) =>
+    spawnSync(process.execPath, [path.join(repo, 'bin', script), ...options], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 15000,
+      input: answers.map((a) => `${a}\n`).join(''),
+    });
   const character = path.join(root, 'public/patterns/test-system/test-game/pixel-guy');
   const palette = path.join(root, 'raw/test-system/test-game/pixel-guy/colormap.json');
   return {
-    root, png, character, palette, run,
-    import: (extra = [], answers = answer(first)) => run('importSprites.js', [png, ...args, ...extra], answers),
+    root,
+    png,
+    character,
+    palette,
+    run,
+    import: (extra = [], answers = answer(first)) =>
+      run('importSprites.js', [png, ...args, ...extra], answers),
   };
 }
 
@@ -82,10 +95,18 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
   assert.equal(game.title, 'Test Game');
   const character = game.characters[0];
   assert.equal(Object.hasOwn(character, 'category'), false);
-  assert.equal(Object.hasOwn(read(path.join(f.character, '../index.json')).items[0], 'category'), false);
+  assert.equal(
+    Object.hasOwn(read(path.join(f.character, '../index.json')).items[0], 'category'),
+    false,
+  );
   assert.deepEqual(character.variants[0], {
-    file: 'run-01.json', slug: 'run-01', title: 'Running',
-    width: 5, height: 3, stitches: 2, colors: 2,
+    file: 'run-01.json',
+    slug: 'run-01',
+    title: 'Running',
+    width: 5,
+    height: 3,
+    stitches: 2,
+    colors: 2,
   });
   assert.equal(character.preview, 'previews/test-system/test-game/pixel-guy.svg');
   const preview = fs.readFileSync(path.join(f.root, 'public', character.preview), 'utf8');
@@ -110,8 +131,10 @@ test('category answer assigns a trimmed game-specific label in the index and cat
   const result = f.import([], answer({ ...first, category: ' World Map & Land ' }));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'World Map & Land');
-  assert.equal(read(path.join(f.root, 'public/catalog.json'))
-    .systems[0].games[0].characters[0].category, 'World Map & Land');
+  assert.equal(
+    read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0].category,
+    'World Map & Land',
+  );
 });
 
 test('category answer updates an existing character during batch imports but not dry runs', async () => {
@@ -133,7 +156,8 @@ test('category answer updates an existing character during batch imports but not
   result = f.run('importSprites.js', options, answers);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'Misc');
-  const character = read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0];
+  const character = read(path.join(f.root, 'public/catalog.json')).systems[0].games[0]
+    .characters[0];
   assert.equal(character.category, 'Misc');
   assert.equal(character.variants.length, 3);
 });
@@ -172,12 +196,17 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   result = f.run('importSprites.js', [third, ...args], answer(first));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, 'celebrate.json')).pattern[1][1], '★');
-  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns,
-    ['run-01.json', 'jump.json', 'celebrate.json']);
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, [
+    'run-01.json',
+    'jump.json',
+    'celebrate.json',
+  ]);
   assert.equal(read(gameIndex).notes, 'Keep this metadata');
   assert.equal(read(gameIndex).items[0].category, 'Hero');
-  assert.equal(read(path.join(f.root, 'public/catalog.json'))
-    .systems[0].games[0].characters[0].category, 'Hero');
+  assert.equal(
+    read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0].category,
+    'Hero',
+  );
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
@@ -203,13 +232,20 @@ test('re-imports replace patterns without duplicating the index entry or losing 
 
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.equal(pattern.title, 'Updated Run');
-  assert.deepEqual(pattern.pattern, [['', '', ''], ['', '★', ''], ['', '', '']]);
+  assert.deepEqual(pattern.pattern, [
+    ['', '', ''],
+    ['', '★', ''],
+    ['', '', ''],
+  ]);
   assert.deepEqual(read(characterIndex).patterns, ['run-01.json']);
   assert.equal(read(characterIndex).notes, 'Keep this character metadata');
   assert.equal(read(gameIndex).notes, 'Keep this game metadata');
   assert.equal(read(gameIndex).items[0].category, 'Hero');
-  assert.equal(read(path.join(f.root, 'public/catalog.json'))
-    .systems[0].games[0].characters[0].variants[0].title, 'Updated Run');
+  assert.equal(
+    read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0].variants[0]
+      .title,
+    'Updated Run',
+  );
   assert.equal(fs.readFileSync(preview, 'utf8'), originalPreview);
 });
 
@@ -259,7 +295,9 @@ test('conversion errors, empty sprites, and symbol exhaustion never leave output
   for (let x = 0; x < 78; x++) image.setPixelColor((x << 24) | 0xff, x, 0);
   await image.write(many);
   for (const [file, message] of [
-    [bad, /Import failed/], [blank, /no visible pixels/], [many, /Symbol limit/],
+    [bad, /Import failed/],
+    [blank, /no visible pixels/],
+    [many, /Symbol limit/],
   ]) {
     const before = snapshot(f.root);
     const result = f.run('importSprites.js', [f.png, file, ...args], answer(first, {}));
@@ -279,8 +317,23 @@ test('the original 15 symbols retain their allocation order', async () => {
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.equal(Object.keys(pattern.colorMap).length, 15);
   assert.equal(pattern.pattern.flat().filter(Boolean).length, 15);
-  assert.deepEqual(pattern.pattern[1].slice(1, -1),
-    ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡']);
+  assert.deepEqual(pattern.pattern[1].slice(1, -1), [
+    '$',
+    '=',
+    '★',
+    '+',
+    '&',
+    '#',
+    '◉',
+    '∅',
+    '@',
+    '►',
+    '◢',
+    '▣',
+    '◼',
+    '☻',
+    '♡',
+  ]);
   assert.ok(pattern.pattern.flat().every((symbol) => symbol === '' || symbol in pattern.colorMap));
 });
 
@@ -295,7 +348,10 @@ test('all 77 symbols produce complete stitches at the expanded palette limit', a
   const stitches = pattern.pattern[1].slice(1, -1);
   assert.equal(Object.keys(pattern.colorMap).length, 77);
   assert.equal(new Set(stitches).size, 77);
-  assert.equal(stitches.slice(15).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
+  assert.equal(
+    stitches.slice(15).join(''),
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+  );
   assert.ok(stitches.every((symbol) => symbol && symbol in pattern.colorMap));
   assert.equal(Object.keys(read(f.palette)).length, 77);
 });
@@ -335,9 +391,12 @@ test('new assignments skip alphanumeric symbols already reserved by custom palet
   const f = await fixture();
   const symbols = ['$', '=', '★', '+', '&', '#', '◉', '∅', '@', '►', '◢', '▣', '◼', '☻', '♡', 'A'];
   const palette = path.join(f.root, 'colors.json');
-  const saved = Object.fromEntries(symbols.map((symbol, i) => [
-    `${i.toString(16).padStart(2, '0')}0000`, { color: { id: '310' }, symbol },
-  ]));
+  const saved = Object.fromEntries(
+    symbols.map((symbol, i) => [
+      `${i.toString(16).padStart(2, '0')}0000`,
+      { color: { id: '310' }, symbol },
+    ]),
+  );
   write(palette, saved);
   const result = f.import(['--colorMap', palette]);
   assert.equal(result.status, 0, result.stderr);
@@ -351,7 +410,9 @@ test('malformed palettes and unknown DMC codes are rejected without writes', asy
   const f = await fixture();
   const palette = path.join(f.root, 'colors.json');
   for (const value of [
-    null, [], { cf0053: { color: { id: 'not-a-dmc-code' }, symbol: '$' } },
+    null,
+    [],
+    { cf0053: { color: { id: 'not-a-dmc-code' }, symbol: '$' } },
     { cf0053: { color: { id: '150' } } },
   ]) {
     write(palette, value);
@@ -400,7 +461,8 @@ test('rolls back files if writing the catalog fails', async () => {
   const f = await fixture();
   fs.mkdirSync(path.join(f.root, 'public/patterns'));
   write(path.join(f.root, 'public/patterns/index.json'), {
-    title: 'Systems', items: [{ file: 'broken/index.json' }],
+    title: 'Systems',
+    items: [{ file: 'broken/index.json' }],
   });
   fs.mkdirSync(path.join(f.root, 'public/patterns/broken'));
   write(path.join(f.root, 'public/patterns/broken/index.json'), { title: 'Broken', items: null });
@@ -444,7 +506,9 @@ test('distinct source colors get distinct threads, near-identical ones may share
 test('new colors avoid threads already used by the saved palette', async () => {
   const f = await fixture();
   await sprite(f.png, ['00b800']);
-  const saved = { '00a000': { color: { id: '703', name: 'Chartreuse', hex: '#7bb547' }, symbol: '$' } };
+  const saved = {
+    '00a000': { color: { id: '703', name: 'Chartreuse', hex: '#7bb547' }, symbol: '$' },
+  };
   const { rawColors, warnings } = await processImage(f.png, saved);
   assert.notEqual(rawColors['00b800'].color.id, '703');
   assert.equal(rawColors['00a000'].color.id, '703');
@@ -493,25 +557,40 @@ test('one run can import images into several characters', async () => {
   const f = await fixture();
   const blob = path.join(f.root, 'blob-walk.png');
   await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(blob);
-  const result = f.run('importSprites.js', [f.png, blob, ...args],
-    answer({ ...first, category: 'Hero' }, { character: 'Blob', category: 'Enemies' }));
+  const result = f.run(
+    'importSprites.js',
+    [f.png, blob, ...args],
+    answer({ ...first, category: 'Hero' }, { character: 'Blob', category: 'Enemies' }),
+  );
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Character.*\[Pixel Guy\]/);
   assert.match(result.stdout, /Title.*\[Walk\]/);
   const items = read(path.join(f.character, '../index.json')).items;
-  assert.deepEqual(items.map((i) => [i.title, i.category]), [['Pixel Guy', 'Hero'], ['Blob', 'Enemies']]);
+  assert.deepEqual(
+    items.map((i) => [i.title, i.category]),
+    [
+      ['Pixel Guy', 'Hero'],
+      ['Blob', 'Enemies'],
+    ],
+  );
   assert.deepEqual(read(path.join(f.character, '../blob/index.json')).patterns, ['blob-walk.json']);
   assert.match(result.stdout, /Imported: Pixel Guy, Blob\./);
 });
 
 test('names already used in the batch are asked again, and existing characters match by title', async () => {
   const f = await fixture();
-  const result = f.run('importSprites.js', [f.png, f.png, ...args],
-    [...answer(first).slice(0, -1), 'pixel guy', 'run-01', '', '', '', '']);
+  const result = f.run(
+    'importSprites.js',
+    [f.png, f.png, ...args],
+    [...answer(first).slice(0, -1), 'pixel guy', 'run-01', '', '', '', ''],
+  );
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /run-01 is already used for another frame of Pixel Guy/);
   assert.match(result.stdout, /Frame name.*\[run-02\]/);
-  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, ['run-01.json', 'run-02.json']);
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, [
+    'run-01.json',
+    'run-02.json',
+  ]);
 });
 
 test('skipped images, declined imports, and unanswered prompts write nothing', async () => {
@@ -555,8 +634,8 @@ test('rematch updates palettes, patterns, and previews from source images', asyn
   const pattern = read(patternFile);
   pattern.colorMap.$ = '310';
   write(patternFile, pattern);
-  const rematch = (...extra) => f.run('rematchColors.js',
-    ['--system', 'test-system', '--game', 'test-game', ...extra]);
+  const rematch = (...extra) =>
+    f.run('rematchColors.js', ['--system', 'test-system', '--game', 'test-game', ...extra]);
 
   const before = snapshot(f.root);
   let result = rematch('--dry-run');
@@ -570,7 +649,9 @@ test('rematch updates palettes, patterns, and previews from source images', asyn
   assert.deepEqual(read(patternFile).colorMap, { $: '150', '=': '151' });
   assert.deepEqual(read(patternFile).pattern, pattern.pattern);
   const preview = fs.readFileSync(
-    path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg'), 'utf8');
+    path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg'),
+    'utf8',
+  );
   assert.match(preview, /fill="#cf0053"/);
   assert.match(preview, /from public\/patterns\/test-system\/test-game\/pixel-guy\/run-01.json/);
 

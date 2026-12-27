@@ -9,7 +9,9 @@ const { files, problems } = auditPatterns();
 for (const { file, message } of problems) console.error(`${file}: ${message}`);
 
 if (problems.length) {
-  console.error(`\naudit: ${problems.length} problem(s) in ${files} JSON files under ${PATTERNS_DIR}`);
+  console.error(
+    `\naudit: ${problems.length} problem(s) in ${files} JSON files under ${PATTERNS_DIR}`,
+  );
   process.exit(1);
 }
 console.log(`audit: ${files} JSON files OK`);

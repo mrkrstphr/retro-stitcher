@@ -20,7 +20,9 @@ export default function GamePage({ loaderData: { system, game } }: Route.Compone
   return (
     <>
       <BrowserTitle title={game.title} />
-      <Breadcrumbs items={[{ label: system.title, to: systemUrl(system.id) }, { label: game.title }]} />
+      <Breadcrumbs
+        items={[{ label: system.title, to: systemUrl(system.id) }, { label: game.title }]}
+      />
 
       <header className="mb-8">
         <SystemBadge systemId={system.id} link />
@@ -45,7 +47,8 @@ export default function GamePage({ loaderData: { system, game } }: Route.Compone
                 <h2 id={`category-${index}`} className="mb-4 scroll-mt-24 font-pixel text-2xl">
                   {category.title}
                   <span className="ml-3 font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
-                    {' '}{countPatterns(category.entries)}{' '}
+                    {' '}
+                    {countPatterns(category.entries)}{' '}
                     {countPatterns(category.entries) === 1 ? 'pattern' : 'patterns'}
                   </span>
                 </h2>

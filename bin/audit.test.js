@@ -41,12 +41,15 @@ test('reports missing, duplicate, unindexed, and invalid files', () => {
     'gb/game/villain/idle.json': pattern,
   });
   const { problems } = auditPatterns({ patternsDir: dir });
-  assert.deepEqual(problems.map(({ file, message }) => `${file}: ${message.replace(/:.*/, '')}`), [
-    'gb/game/hero/index.json: lists "stand.json" more than once',
-    'gb/game/hero/index.json: references missing file "jump.json"',
-    'gb/game/hero/stnad.json: invalid JSON',
-    'gb/index.json: references missing file "gone/index.json"',
-    'gb/game/hero/stnad.json: is not referenced by gb/game/hero/index.json',
-    'gb/game/villain/index.json: is not referenced by gb/game/index.json',
-  ]);
+  assert.deepEqual(
+    problems.map(({ file, message }) => `${file}: ${message.replace(/:.*/, '')}`),
+    [
+      'gb/game/hero/index.json: lists "stand.json" more than once',
+      'gb/game/hero/index.json: references missing file "jump.json"',
+      'gb/game/hero/stnad.json: invalid JSON',
+      'gb/index.json: references missing file "gone/index.json"',
+      'gb/game/hero/stnad.json: is not referenced by gb/game/hero/index.json',
+      'gb/game/villain/index.json: is not referenced by gb/game/index.json',
+    ],
+  );
 });

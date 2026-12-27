@@ -3,13 +3,7 @@ import { BrowserTitle } from '~/components/BrowserTitle';
 import CharacterCard from '~/components/CharacterCard';
 import CollectionCard from '~/components/CollectionCard';
 import Thumbnail from '~/components/Thumbnail';
-import {
-  characterEntries,
-  countPatterns,
-  featured,
-  systemCharacters,
-  systemUrl,
-} from '~/catalog';
+import { characterEntries, countPatterns, featured, systemCharacters, systemUrl } from '~/catalog';
 import { useCatalog } from '~/hooks/useRootData';
 
 const STEPS = [
@@ -52,8 +46,8 @@ export default function HomePage() {
             Retro game sprites, <span className="text-orange-500">ready to stitch.</span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300">
-            Free cross stitch patterns of classic video game sprites, each with a DMC floss
-            list, stitch counts, and a printable chart.
+            Free cross stitch patterns of classic video game sprites, each with a DMC floss list,
+            stitch counts, and a printable chart.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/browse" className="btn-primary">
@@ -66,7 +60,10 @@ export default function HomePage() {
           <dl className="mt-10 grid max-w-md grid-cols-3 gap-4">
             <Stat value={countPatterns(characters)} label="Patterns" />
             <Stat value={characters.length} label="Elements" />
-            <Stat value={catalog.systems.reduce((acc, s) => acc + s.games.length, 0)} label="Games" />
+            <Stat
+              value={catalog.systems.reduce((acc, s) => acc + s.games.length, 0)}
+              label="Games"
+            />
           </dl>
         </div>
 

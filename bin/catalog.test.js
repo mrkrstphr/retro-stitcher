@@ -20,13 +20,17 @@ test('catalog carries optional game-index categories without changing sprite IDs
   write('gb/game/index.json', {
     title: 'Game',
     items: categories.map((category, i) => ({
-      title: `Sprite ${i}`, file: `sprite-${i}/index.json`, category,
+      title: `Sprite ${i}`,
+      file: `sprite-${i}/index.json`,
+      category,
     })),
   });
   categories.forEach((_, i) => {
     write(`gb/game/sprite-${i}/index.json`, { patterns: ['stand.json'] });
     write(`gb/game/sprite-${i}/stand.json`, {
-      title: 'Stand', colorMap: { X: '310' }, pattern: [['X']],
+      title: 'Stand',
+      colorMap: { X: '310' },
+      pattern: [['X']],
     });
   });
 
@@ -34,19 +38,25 @@ test('catalog carries optional game-index categories without changing sprite IDs
   assert.deepEqual(warnings, []);
   const system = catalog.systems[0];
   const game = system.games[0];
-  assert.deepEqual(game.characters.map((c) => c.category),
-    ['Hero', undefined, 'Enemies', 'Hero', 'Misc', undefined, undefined]);
+  assert.deepEqual(
+    game.characters.map((c) => c.category),
+    ['Hero', undefined, 'Enemies', 'Hero', 'Misc', undefined, undefined],
+  );
   assert.equal(Object.hasOwn(game.characters[1], 'category'), false);
   const entries = gameEntriesFor(system, game);
   assert.equal(entries[0].url, '/system/gb/game/sprite-0');
   assert.equal(entries[0].key, 'gb/game/sprite-0');
-  assert.deepEqual(groupGameEntries(entries).map((group) => ({
-    title: group.title, ids: group.entries.map((entry) => entry.id),
-  })), [
-    { title: 'Hero', ids: ['sprite-0', 'sprite-3'] },
-    { title: 'Misc', ids: ['sprite-1', 'sprite-4', 'sprite-5', 'sprite-6'] },
-    { title: 'Enemies', ids: ['sprite-2'] },
-  ]);
+  assert.deepEqual(
+    groupGameEntries(entries).map((group) => ({
+      title: group.title,
+      ids: group.entries.map((entry) => entry.id),
+    })),
+    [
+      { title: 'Hero', ids: ['sprite-0', 'sprite-3'] },
+      { title: 'Misc', ids: ['sprite-1', 'sprite-4', 'sprite-5', 'sprite-6'] },
+      { title: 'Enemies', ids: ['sprite-2'] },
+    ],
+  );
 });
 
 test('uncategorized and empty games retain the flat grid', () => {

@@ -67,8 +67,7 @@ export default function PatternPage({ loaderData }: Route.ComponentProps) {
             <Link to={gameUrl(system.id, game.id)} className="link">
               {game.title}
             </Link>{' '}
-            · {character.variants.length}{' '}
-            {character.variants.length === 1 ? 'pattern' : 'patterns'}
+            · {character.variants.length} {character.variants.length === 1 ? 'pattern' : 'patterns'}
           </p>
         </div>
         {character.variants.length > 1 && (
@@ -116,11 +115,7 @@ export default function PatternPage({ loaderData }: Route.ComponentProps) {
                       : 'border-transparent hover:border-ink/15 dark:hover:border-white/15',
                   )}
                 >
-                  <PatternThumb
-                    pattern={patterns[i]}
-                    colors={colors}
-                    className="size-16"
-                  />
+                  <PatternThumb pattern={patterns[i]} colors={colors} className="size-16" />
                   <span className="line-clamp-2 text-xs leading-tight">{v.title}</span>
                 </Link>
               </li>

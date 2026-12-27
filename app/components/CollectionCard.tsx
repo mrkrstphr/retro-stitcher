@@ -28,11 +28,7 @@ export default function CollectionCard({
       <div className="grid grid-cols-4 gap-1.5 border-b-2 border-ink/5 p-3 dark:border-white/5">
         {tiles.map((src, i) =>
           src !== undefined ? (
-            <Thumbnail
-              key={i}
-              src={src}
-              className="aspect-square w-full p-1"
-            />
+            <Thumbnail key={i} src={src} className="aspect-square w-full p-1" />
           ) : (
             <div key={i} className="aspect-square" />
           ),

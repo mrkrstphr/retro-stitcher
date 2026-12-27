@@ -3,7 +3,10 @@ const HEX = /^#?([0-9a-f]{6})$/i;
 /** Colors treated as empty space, as opaque RGBA integers. Transparent pixels are always empty. */
 function parseBackground(image, background) {
   const colors = new Set();
-  for (const value of String(background).split(',').map((part) => part.trim()).filter(Boolean)) {
+  for (const value of String(background)
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)) {
     if (value === 'transparent') continue;
     if (value === 'auto') {
       const corner = image.bitmap.data.readUInt32BE(0) >>> 0;
@@ -12,7 +15,9 @@ function parseBackground(image, background) {
     }
     const match = HEX.exec(value);
     if (!match) {
-      throw new Error('Background must be "auto", "transparent", or hex colors like #00ff00 (comma-separated)');
+      throw new Error(
+        'Background must be "auto", "transparent", or hex colors like #00ff00 (comma-separated)',
+      );
     }
     colors.add(((parseInt(match[1], 16) << 8) | 0xff) >>> 0);
   }
@@ -20,7 +25,10 @@ function parseBackground(image, background) {
 }
 
 const box = (sprite) => ({
-  x0: sprite.x, y0: sprite.y, x1: sprite.x + sprite.width - 1, y1: sprite.y + sprite.height - 1,
+  x0: sprite.x,
+  y0: sprite.y,
+  x1: sprite.x + sprite.width - 1,
+  y1: sprite.y + sprite.height - 1,
 });
 
 // Empty pixels between two boxes on each axis; negative when the boxes overlap on that axis.
@@ -41,8 +49,10 @@ export const spriteGap = (a, b) => boxGap(box(a), box(b));
 function readingOrder(boxes) {
   const rows = [];
   for (const item of [...boxes].sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)) {
-    const row = rows.find(({ y0, y1 }) => (Math.min(y1, item.y1) - Math.max(y0, item.y0) + 1) * 2
-      >= item.y1 - item.y0 + 1);
+    const row = rows.find(
+      ({ y0, y1 }) =>
+        (Math.min(y1, item.y1) - Math.max(y0, item.y0) + 1) * 2 >= item.y1 - item.y0 + 1,
+    );
     if (row) row.items.push(item);
     else rows.push({ y0: item.y0, y1: item.y1, items: [item] });
   }
@@ -70,17 +80,20 @@ export function findSprites(image, { gap = -1, background = 'auto' } = {}) {
       const i = stack.pop();
       const x = i % W;
       const y = (i - x) / W;
-      piece.x0 = Math.min(piece.x0, x); piece.x1 = Math.max(piece.x1, x);
-      piece.y0 = Math.min(piece.y0, y); piece.y1 = Math.max(piece.y1, y);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-        const n = ny * W + nx;
-        if (labels[n] !== -1 || isEmpty(n)) continue;
-        labels[n] = id;
-        stack.push(n);
-      }
+      piece.x0 = Math.min(piece.x0, x);
+      piece.x1 = Math.max(piece.x1, x);
+      piece.y0 = Math.min(piece.y0, y);
+      piece.y1 = Math.max(piece.y1, y);
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const n = ny * W + nx;
+          if (labels[n] !== -1 || isEmpty(n)) continue;
+          labels[n] = id;
+          stack.push(n);
+        }
     }
     pieces.push(piece);
   }
@@ -94,8 +107,10 @@ export function findSprites(image, { gap = -1, background = 'auto' } = {}) {
         const b = groups[j];
         if (boxGap(a, b) > gap) continue;
         groups[i] = {
-          x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0),
-          x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1),
+          x0: Math.min(a.x0, b.x0),
+          y0: Math.min(a.y0, b.y0),
+          x1: Math.max(a.x1, b.x1),
+          y1: Math.max(a.y1, b.y1),
           ids: [...a.ids, ...b.ids],
         };
         groups.splice(j, 1);
@@ -110,9 +125,10 @@ export function findSprites(image, { gap = -1, background = 'auto' } = {}) {
     const height = group.y1 - group.y0 + 1;
     const owned = new Set(group.ids);
     const mask = new Uint8Array(width * height);
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      if (owned.has(labels[(group.y0 + y) * W + group.x0 + x])) mask[y * width + x] = 1;
-    }
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        if (owned.has(labels[(group.y0 + y) * W + group.x0 + x])) mask[y * width + x] = 1;
+      }
     return { x: group.x0, y: group.y0, width, height, mask };
   });
 }
@@ -125,9 +141,10 @@ export function mergeSprites(a, b) {
   const height = Math.max(a.y + a.height, b.y + b.height) - y;
   const mask = new Uint8Array(width * height);
   for (const s of [a, b]) {
-    for (let sy = 0; sy < s.height; sy++) for (let sx = 0; sx < s.width; sx++) {
-      if (s.mask[sy * s.width + sx]) mask[(s.y - y + sy) * width + s.x - x + sx] = 1;
-    }
+    for (let sy = 0; sy < s.height; sy++)
+      for (let sx = 0; sx < s.width; sx++) {
+        if (s.mask[sy * s.width + sx]) mask[(s.y - y + sy) * width + s.x - x + sx] = 1;
+      }
   }
   return { x, y, width, height, mask };
 }
@@ -135,9 +152,10 @@ export function mergeSprites(a, b) {
 /** Copies a sprite's own pixels to a new transparent image of its bounding box. */
 export function cropSprite(image, sprite) {
   const out = new image.constructor({ width: sprite.width, height: sprite.height, color: 0 });
-  for (let y = 0; y < sprite.height; y++) for (let x = 0; x < sprite.width; x++) {
-    if (!sprite.mask[y * sprite.width + x]) continue;
-    out.setPixelColor(image.getPixelColor(sprite.x + x, sprite.y + y), x, y);
-  }
+  for (let y = 0; y < sprite.height; y++)
+    for (let x = 0; x < sprite.width; x++) {
+      if (!sprite.mask[y * sprite.width + x]) continue;
+      out.setPixelColor(image.getPixelColor(sprite.x + x, sprite.y + y), x, y);
+    }
   return out;
 }

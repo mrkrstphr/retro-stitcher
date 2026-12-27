@@ -151,7 +151,11 @@ export default function PatternGrid({
             {symbols}
           </g>
         )}
-        <g className="text-ink dark:text-slate-300 print:text-black" fill="none" stroke="currentColor">
+        <g
+          className="text-ink dark:text-slate-300 print:text-black"
+          fill="none"
+          stroke="currentColor"
+        >
           <path
             d={thin.join('')}
             strokeOpacity={cell < 8 ? 0.12 : 0.25}

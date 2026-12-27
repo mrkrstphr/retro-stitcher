@@ -2,13 +2,7 @@ import { data, Link } from 'react-router';
 import Breadcrumbs from '~/components/Breadcrumbs';
 import { BrowserTitle } from '~/components/BrowserTitle';
 import CollectionCard from '~/components/CollectionCard';
-import {
-  accentStyle,
-  countPatterns,
-  findSystem,
-  gameUrl,
-  systemCharacters,
-} from '~/catalog';
+import { accentStyle, countPatterns, findSystem, gameUrl, systemCharacters } from '~/catalog';
 import { getCatalog } from '~/data';
 import type { Route } from './+types/System';
 
@@ -29,8 +23,8 @@ export default function SystemPage({ loaderData: { system } }: Route.ComponentPr
       <header className="mb-8 border-l-8 border-(--accent) pl-4" style={accentStyle(system.id)}>
         <h1 className="font-pixel text-3xl sm:text-4xl">{system.title}</h1>
         <p className="mt-1 text-slate-600 dark:text-slate-400">
-          {system.games.length} {system.games.length === 1 ? 'game' : 'games'} ·{' '}
-          {characters.length} elements · {countPatterns(characters)} patterns ·{' '}
+          {system.games.length} {system.games.length === 1 ? 'game' : 'games'} · {characters.length}{' '}
+          elements · {countPatterns(characters)} patterns ·{' '}
           <Link to={`/browse?system=${system.id}`} className="link">
             Browse all
           </Link>

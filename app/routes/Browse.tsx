@@ -133,7 +133,12 @@ export default function BrowsePage({ loaderData: { catalog, entries } }: Route.C
 
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Size">
           <span className="w-16 text-sm text-slate-500 dark:text-slate-400">Size</span>
-          <button type="button" className="chip" aria-pressed={!size} onClick={() => update({ size: '' })}>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={!size}
+            onClick={() => update({ size: '' })}
+          >
             Any
           </button>
           {SIZE_BUCKETS.map((b) => (

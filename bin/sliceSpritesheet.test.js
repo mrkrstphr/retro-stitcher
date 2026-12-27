@@ -37,21 +37,42 @@ test('finds sprites in reading order, joining overlapping pieces only', () => {
   // Row 1: a 2x2 block, and a tall sprite with a detached dot inside its box.
   // Row 2: a sprite that starts lower than row 1 but further left.
   const image = sheet(12, 10, 0, [
-    [6, 0, RED], [6, 1, RED], [6, 2, RED], [8, 0, RED], [8, 2, RED], [7, 1, BLUE],
-    [1, 1, RED], [2, 1, RED], [1, 2, RED], [2, 2, RED],
-    [0, 7, BLUE], [1, 8, BLUE],
+    [6, 0, RED],
+    [6, 1, RED],
+    [6, 2, RED],
+    [8, 0, RED],
+    [8, 2, RED],
+    [7, 1, BLUE],
+    [1, 1, RED],
+    [2, 1, RED],
+    [1, 2, RED],
+    [2, 2, RED],
+    [0, 7, BLUE],
+    [1, 8, BLUE],
     [10, 6, BLUE],
   ]);
   const sprites = findSprites(image);
-  assert.deepEqual(sprites.map(({ x, y, width, height }) => [x, y, width, height]), [
-    [1, 1, 2, 2], [6, 0, 3, 3], [10, 6, 1, 1], [0, 7, 2, 2],
-  ]);
+  assert.deepEqual(
+    sprites.map(({ x, y, width, height }) => [x, y, width, height]),
+    [
+      [1, 1, 2, 2],
+      [6, 0, 3, 3],
+      [10, 6, 1, 1],
+      [0, 7, 2, 2],
+    ],
+  );
   assert.equal(findSprites(image, { gap: 2 }).length, 4);
   assert.equal(findSprites(image, { gap: 3 }).length, 1);
 });
 
-test('crops copy only the sprite\'s own pixels and drop a solid background', () => {
-  const image = sheet(6, 4, GREEN, [[1, 1, RED], [1, 2, RED], [2, 2, RED], [4, 1, BLUE], [4, 3, BLUE]]);
+test("crops copy only the sprite's own pixels and drop a solid background", () => {
+  const image = sheet(6, 4, GREEN, [
+    [1, 1, RED],
+    [1, 2, RED],
+    [2, 2, RED],
+    [4, 1, BLUE],
+    [4, 3, BLUE],
+  ]);
   const sprites = findSprites(image, { gap: -1 });
   assert.equal(sprites.length, 3);
   const crop = cropSprite(image, sprites[0]);
@@ -66,29 +87,62 @@ test('crops copy only the sprite\'s own pixels and drop a solid background', () 
 test('a tall sprite reaching into the next row does not interleave the rows', () => {
   // Row 1 at y 0-1, row 2 at y 4-5, and a tall sprite at x 8 spanning y 1-5.
   const pixels = [];
-  for (const [x0, y0] of [[0, 0], [4, 0], [0, 4], [4, 4]]) {
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) pixels.push([x0 + dx, y0 + dy, RED]);
+  for (const [x0, y0] of [
+    [0, 0],
+    [4, 0],
+    [0, 4],
+    [4, 4],
+  ]) {
+    for (const [dx, dy] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ])
+      pixels.push([x0 + dx, y0 + dy, RED]);
   }
   for (let y = 1; y <= 5; y++) pixels.push([8, y, BLUE]);
-  const order = findSprites(sheet(10, 6, 0, pixels), { background: 'transparent' }).map(({ x, y }) => [x, y]);
-  assert.deepEqual(order, [[0, 0], [4, 0], [0, 4], [4, 4], [8, 1]]);
+  const order = findSprites(sheet(10, 6, 0, pixels), { background: 'transparent' }).map(
+    ({ x, y }) => [x, y],
+  );
+  assert.deepEqual(order, [
+    [0, 0],
+    [4, 0],
+    [0, 4],
+    [4, 4],
+    [8, 1],
+  ]);
 });
 
 test('several background colors can be treated as empty space', () => {
   const CYAN = 0x5fcde4ff;
   const NAVY = 0x0060b8ff;
   const image = sheet(8, 3, 0, [
-    [0, 0, NAVY], [1, 0, CYAN], [0, 1, CYAN], [1, 1, RED], [2, 1, NAVY],
-    [5, 1, RED], [6, 1, CYAN],
+    [0, 0, NAVY],
+    [1, 0, CYAN],
+    [0, 1, CYAN],
+    [1, 1, RED],
+    [2, 1, NAVY],
+    [5, 1, RED],
+    [6, 1, CYAN],
   ]);
   assert.equal(findSprites(image).length, 2);
   const sprites = findSprites(image, { background: '#0060b8, #5fcde4' });
-  assert.deepEqual(sprites.map(({ x, y, width, height }) => [x, y, width, height]), [[1, 1, 1, 1], [5, 1, 1, 1]]);
+  assert.deepEqual(
+    sprites.map(({ x, y, width, height }) => [x, y, width, height]),
+    [
+      [1, 1, 1, 1],
+      [5, 1, 1, 1],
+    ],
+  );
   assert.equal(cropSprite(image, sprites[0]).getPixelColor(0, 0) >>> 0, RED);
 });
 
 test('merged sprites cover both pieces and nothing in between', () => {
-  const image = sheet(7, 3, GREEN, [[1, 1, RED], [5, 2, BLUE]]);
+  const image = sheet(7, 3, GREEN, [
+    [1, 1, RED],
+    [5, 2, BLUE],
+  ]);
   const [a, b] = findSprites(image);
   assert.equal(spriteGap(a, b), 3);
   const merged = mergeSprites(a, b);
@@ -113,24 +167,33 @@ async function fixture() {
   fs.copyFileSync(path.join(repo, 'public/dmc.json'), path.join(root, 'public/dmc.json'));
   const file = path.join(root, 'sheet.png');
   await sheet(10, 4, GREEN, [
-    [1, 1, RED], [2, 2, BLUE],
-    [5, 1, BLUE], [5, 2, RED],
+    [1, 1, RED],
+    [2, 2, BLUE],
+    [5, 1, BLUE],
+    [5, 2, RED],
     [9, 3, RED],
   ]).write(file);
-  const run = (answers, ...extra) => spawnSync(process.execPath, [
-    path.join(repo, 'bin/sliceSpritesheet.js'), file,
-    '--system', 'test-system', '--game', 'test-game', '--game-title', 'Test Game', ...extra,
-  ], { cwd: root, encoding: 'utf8', input: answers.map((a) => `${a}\n`).join(''), timeout: 30000 });
+  const run = (answers, ...extra) =>
+    spawnSync(
+      process.execPath,
+      [
+        path.join(repo, 'bin/sliceSpritesheet.js'),
+        file,
+        '--system',
+        'test-system',
+        '--game',
+        'test-game',
+        '--game-title',
+        'Test Game',
+        ...extra,
+      ],
+      { cwd: root, encoding: 'utf8', input: answers.map((a) => `${a}\n`).join(''), timeout: 30000 },
+    );
   const dir = path.join(root, 'public/patterns/test-system/test-game');
   return { root, run, dir, raw: path.join(root, 'raw/test-system/test-game') };
 }
 
-const answers = [
-  'Pixel Guy', '', '', 'Hero',
-  '', 'Jump', '', '',
-  '-',
-  '',
-];
+const answers = ['Pixel Guy', '', '', 'Hero', '', 'Jump', '', '', '-', ''];
 
 test('asks for each frame, then imports characters and saves the source PNGs', async () => {
   const f = await fixture();
@@ -138,9 +201,14 @@ test('asks for each frame, then imports characters and saves the source PNGs', a
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Found .*3.* sprites/);
   assert.match(result.stdout, /Frame 3 of 3/);
-  assert.match(result.stdout, /Pixel Guy \(new\) — Hero: pixel-guy-1 \(Pixel Guy 1\), jump \(Jump\)/);
-  assert.deepEqual(read(path.join(f.dir, 'pixel-guy/index.json')),
-    { title: 'Pixel Guy', patterns: ['pixel-guy-1.json', 'jump.json'] });
+  assert.match(
+    result.stdout,
+    /Pixel Guy \(new\) — Hero: pixel-guy-1 \(Pixel Guy 1\), jump \(Jump\)/,
+  );
+  assert.deepEqual(read(path.join(f.dir, 'pixel-guy/index.json')), {
+    title: 'Pixel Guy',
+    patterns: ['pixel-guy-1.json', 'jump.json'],
+  });
   const item = read(path.join(f.dir, 'index.json')).items[0];
   assert.equal(item.category, 'Hero');
   assert.equal(read(path.join(f.dir, 'pixel-guy/jump.json')).title, 'Jump');
@@ -155,36 +223,69 @@ test('later runs reuse existing characters, numbering, and categories', async ()
   const f = await fixture();
   assert.equal(f.run(answers).status, 0);
   const result = f.run([
-    'pixel guy', '', '', '',
-    'Pixel Guy', 'pixel-guy-1', 'y', '', '',
-    'Blob', '', '', 'Enemies',
+    'pixel guy',
+    '',
+    '',
+    '',
+    'Pixel Guy',
+    'pixel-guy-1',
+    'y',
+    '',
+    '',
+    'Blob',
+    '',
+    '',
+    'Enemies',
     '',
   ]);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /Frame name.*\[pixel-guy-2\]/);
   assert.match(result.stdout, /Category.*\[Hero\]/);
   assert.match(result.stdout, /already has pixel-guy-1/);
-  assert.deepEqual(read(path.join(f.dir, 'pixel-guy/index.json')).patterns,
-    ['pixel-guy-1.json', 'jump.json', 'pixel-guy-2.json']);
+  assert.deepEqual(read(path.join(f.dir, 'pixel-guy/index.json')).patterns, [
+    'pixel-guy-1.json',
+    'jump.json',
+    'pixel-guy-2.json',
+  ]);
   const items = read(path.join(f.dir, 'index.json')).items;
-  assert.deepEqual(items.map((i) => [i.title, i.category]), [['Pixel Guy', 'Hero'], ['Blob', 'Enemies']]);
+  assert.deepEqual(
+    items.map((i) => [i.title, i.category]),
+    [
+      ['Pixel Guy', 'Hero'],
+      ['Blob', 'Enemies'],
+    ],
+  );
 });
 
 test('frame names and titles continue the last ones used, across characters and runs', async () => {
   const f = await fixture();
   const first = f.run([
-    'Blooper', 'blooper-castle-1', '', 'Enemies',
-    '', '', 'Castle Swim 2', '',
-    'Bullet Bill', '', '', '',
+    'Blooper',
+    'blooper-castle-1',
+    '',
+    'Enemies',
+    '',
+    '',
+    'Castle Swim 2',
+    '',
+    'Bullet Bill',
+    '',
+    '',
+    '',
     '',
   ]);
   assert.equal(first.status, 0, first.stderr + first.stdout);
   assert.match(first.stdout, /Title.*\[Castle 1\]/);
   assert.match(first.stdout, /Frame name.*\[blooper-castle-2\]/);
   assert.match(first.stdout, /Frame name.*\[bullet-bill-castle-1\]/);
-  assert.match(first.stdout, /Bullet Bill \(new\) — Enemies: bullet-bill-castle-1 \(Castle Swim 1\)/);
-  const titles = (slug) => read(path.join(f.dir, slug, 'index.json')).patterns
-    .map((file) => read(path.join(f.dir, slug, file)).title);
+  assert.match(
+    first.stdout,
+    /Bullet Bill \(new\) — Enemies: bullet-bill-castle-1 \(Castle Swim 1\)/,
+  );
+  const titles = (slug) =>
+    read(path.join(f.dir, slug, 'index.json')).patterns.map(
+      (file) => read(path.join(f.dir, slug, file)).title,
+    );
   assert.deepEqual(titles('blooper'), ['Castle 1', 'Castle Swim 2']);
   assert.deepEqual(titles('bullet-bill'), ['Castle Swim 1']);
 

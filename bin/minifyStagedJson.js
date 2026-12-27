@@ -11,7 +11,13 @@ const git = (args, input) =>
   execFileSync('git', args, { input, encoding: 'utf8', maxBuffer: 1 << 30 });
 
 const staged = git([
-  'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', MINIFIED_DIR,
+  'diff',
+  '--cached',
+  '--name-only',
+  '--diff-filter=ACMR',
+  '-z',
+  '--',
+  MINIFIED_DIR,
 ])
   .split('\0')
   .filter((p) => shouldMinify(p));

@@ -204,8 +204,8 @@ export default function PatternWorkspace({
         <div className="border-b-2 border-ink/5 px-4 pt-3 pb-2 dark:border-white/5">
           <h2 className="text-lg font-semibold">{pattern.title}</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {cols} wide × {rows} tall · {stitches.toLocaleString()} stitches ·{' '}
-            {floss.length} {floss.length === 1 ? 'color' : 'colors'}
+            {cols} wide × {rows} tall · {stitches.toLocaleString()} stitches · {floss.length}{' '}
+            {floss.length === 1 ? 'color' : 'colors'}
           </p>
         </div>
 
@@ -310,9 +310,11 @@ export default function PatternWorkspace({
               onHover={(c) => {
                 if (!dragRef.current) setHover(c);
               }}
-              onPick={tool === 'pick'
-                ? (symbol) => setHighlight((h) => (h === symbol ? null : symbol))
-                : undefined}
+              onPick={
+                tool === 'pick'
+                  ? (symbol) => setHighlight((h) => (h === symbol ? null : symbol))
+                  : undefined
+              }
             />
           </div>
         </div>
