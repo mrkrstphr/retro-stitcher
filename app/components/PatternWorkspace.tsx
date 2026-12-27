@@ -122,6 +122,7 @@ export default function PatternWorkspace({
   const [highlight, setHighlight] = useState<string | null>(null);
   const [hover, setHover] = useState<Cell | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [prevPattern, setPrevPattern] = useState(pattern);
   const viewerRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -147,10 +148,11 @@ export default function PatternWorkspace({
     return () => observer.disconnect();
   }, [fit, fitZoom]);
 
-  useEffect(() => {
+  if (pattern !== prevPattern) {
+    setPrevPattern(pattern);
     setHighlight(null);
     setHover(null);
-  }, [pattern]);
+  }
 
   useEffect(() => {
     if (!dragging) return;

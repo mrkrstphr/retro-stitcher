@@ -9,9 +9,13 @@ export default function SearchBox({ className }: { className?: string }) {
   const onBrowse = pathname === '/browse';
   const currentQuery = onBrowse ? (params.get('q') ?? '') : '';
   const [value, setValue] = useState(currentQuery);
+  const [prevQuery, setPrevQuery] = useState(currentQuery);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setValue(currentQuery), [currentQuery]);
+  if (currentQuery !== prevQuery) {
+    setPrevQuery(currentQuery);
+    setValue(currentQuery);
+  }
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {

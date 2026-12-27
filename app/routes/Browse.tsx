@@ -40,8 +40,12 @@ export default function BrowsePage({ loaderData: { catalog, entries } }: Route.C
   const size = params.get('size') ?? '';
   const sort = params.get('sort') ?? '';
   const [query, setQuery] = useState(q);
+  const [prevQ, setPrevQ] = useState(q);
 
-  useEffect(() => setQuery(q), [q]);
+  if (q !== prevQ) {
+    setPrevQ(q);
+    setQuery(q);
+  }
 
   function update(changes: Record<string, string>) {
     setParams(

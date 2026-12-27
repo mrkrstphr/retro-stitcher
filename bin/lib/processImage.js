@@ -107,17 +107,19 @@ export async function processImage(file, defaultColors, title, { overrides = {} 
     }
   }
 
+  const emptyRow = () => Array.from({ length: image.bitmap.width + 2 }, () => '');
+
   // start the pattern with an empty row with an extra column at each end
-  chart.push(new Array(image.bitmap.width + 2).fill(''));
+  chart.push(emptyRow());
 
   image.scan((x, y) => {
-    if (x === 0) chart.push(new Array(image.bitmap.width + 2).fill(''));
+    if (x === 0) chart.push(emptyRow());
     const hex = pixelHex(x, y);
     if (hex) chart[y + 1][x + 1] = colors[hex].symbol;
   });
 
   // end the pattern with an empty row with an extra column at each end
-  chart.push(new Array(image.bitmap.width + 2).fill(''));
+  chart.push(emptyRow());
 
   const pattern = {
     title: title ?? getTitle(file),
