@@ -1,4 +1,1 @@
-{
-  "title": "Super Nintendo Entertainment System (SNES)",
-  "items": [{ "title": "Super Mario Kart", "file": "super-mario-kart/index.json" }]
-}
+{"title":"Super Nintendo Entertainment System (SNES)","items":[{"title":"Super Mario Kart","file":"super-mario-kart/index.json"},{"title":"Super Mario World","file":"super-mario-world/index.json"}]}
