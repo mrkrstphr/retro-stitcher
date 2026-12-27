@@ -6,7 +6,7 @@ Run commands from the repository root. Start with one native-resolution PNG per
 pose or frame, with a transparent background. Each visible pixel becomes one
 stitch; conversion adds a one-cell blank border.
 
-Import one or more images into a character:
+Import one or more images:
 
 ```sh
 npm run import:sprites -- \
@@ -15,15 +15,21 @@ npm run import:sprites -- \
     --system nes \
     --game my-game \
     --game-title "My Game" \
-    --character pixel-guy \
-    --character-title "Pixel Guy" \
-    --category "Hero" \
     --dry-run
 ```
 
-Remove `--dry-run` to write the import. The command:
+For each image it draws a preview in the terminal and asks the same questions
+as [the slicer](#slicing-sprite-sheets): **Character** (type `-` to skip the
+image), **Frame name**, **Title**, and **Category**. The frame name defaults to
+the image's filename as a slug (`Run 01.png` suggests `run-01`), and the title
+defaults to that name in title case without the character prefix. Images can
+go to different characters in one run. After a summary and confirmation, it
+imports each character. Nothing is written until you confirm, Ctrl+C cancels,
+and answers can be piped in, one per line.
 
-- Converts each PNG to `public/patterns/<system>/<game>/<character>/<filename>.json`.
+Remove `--dry-run` to write the import. For each character, the command:
+
+- Converts each PNG to `public/patterns/<system>/<game>/<character>/<frame name>.json`.
 - Loads and extends `raw/<system>/<game>/<character>/colormap.json`, creating it
   for a new character. New colors map to DMC threads as described in
   [Thread matching](#thread-matching); the saved palette keeps symbols and
@@ -34,16 +40,15 @@ Remove `--dry-run` to write the import. The command:
   An existing preview is left alone.
 - Rebuilds `public/catalog.json` and reports catalog warnings.
 
-System, game, and character IDs must be lowercase hyphen-separated slugs.
-Filenames become lowercase slugs (`Run 01.png` becomes `run-01.json`).
-Display titles default to title-cased names; `--system-title`, `--game-title`,
-and `--character-title` set titles for newly created indexes.
-`--title "Pixel Guy, Running"` overrides a pattern title; when importing several
-images, repeat it once per image in the same order.
-Use `--category "Hero"` to set or update the character's category in the game
-index. Labels are specific to each game, may contain spaces, and are trimmed;
-empty labels are rejected. Omitting the option preserves an existing category
-and leaves new characters unassigned.
+System and game IDs must be lowercase hyphen-separated slugs; character and
+frame names you type are turned into slugs, and existing characters match by
+slug or title. A new character's title is the name as you typed it.
+`--system-title` and `--game-title` set titles for newly created indexes;
+otherwise they are the title-cased slugs.
+The category answer sets or updates the character's category in the game
+index. Labels are specific to each game, may contain spaces, and are trimmed.
+Leaving it blank keeps an existing category and leaves new characters
+unassigned.
 Source images stay at their original paths; the importer does not crop, resize,
 split sprite sheets, remove backgrounds, or copy source files (see
 [Slicing Sprite Sheets](#slicing-sprite-sheets) for that).
@@ -105,9 +110,10 @@ character's palette. Patterns without a matching PNG are skipped with a warning.
 Manual thread edits in pattern files are replaced; put them in
 `dmc-overrides.json` to keep them.
 
-Re-importing a filename replaces that pattern without adding a duplicate index
-entry. Different filenames create new variants; duplicate filenames within one
-batch are rejected. The importer validates the whole image batch and generates
+Re-importing a frame name asks first, then replaces that pattern without adding
+a duplicate index entry. Different names create new variants; a name already
+used in the same run is asked again. The importer validates each character's
+image batch and generates
 artwork before changing project files, and restores files if a later write or
 catalog generation fails. Dry runs use temporary files only. Concurrent imports
 into the same character are not supported.
@@ -157,7 +163,7 @@ For each sprite, in reading order, it draws a preview in the terminal and asks:
 - **Category**: defaults to the character's current category, then to the last
   one you entered.
 
-After a summary and confirmation, it runs the importer once per character
+After a summary and confirmation, it imports each character
 (same outputs and palette handling as above) and saves the cropped PNGs to
 `raw/<system>/<game>/<character>/<frame>.png`. Nothing is written until you
 confirm, and Ctrl+C cancels. Answers can also be piped in, one per line.
@@ -237,8 +243,8 @@ Category names are specific to each game, for example Hero, Enemies, Items,
 or Land. The game page shows sections and jump links in first-appearance order,
 keeping index order within each section. If any entries have categories,
 unassigned entries appear under Misc. Games with no categories keep a single
-grid. Set categories with `--category` during import or edit the index manually.
-Without that option, imports preserve existing categories and leave new entries
+grid. Set categories at the Category prompt during import or edit the index
+manually. A blank answer preserves an existing category and leaves new entries
 unassigned. The catalog regenerates automatically during development
 and builds.
 

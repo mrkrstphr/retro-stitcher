@@ -11,7 +11,16 @@ import { deltaE2000 } from './lib/colors.js';
 const repo = path.resolve(import.meta.dirname, '..');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value));
-const args = ['--system', 'test-system', '--game', 'test-game', '--character', 'pixel-guy'];
+const args = ['--system', 'test-system', '--game', 'test-game'];
+
+// Answers the prompts for each image (character, frame name, [replace,] title, category), then confirms.
+const answer = (...frames) => [
+  ...frames.flatMap(({ character = '', name = '', replace, title = '', category = '' } = {}) => [
+    character, name, ...(replace ? ['y'] : []), title, category,
+  ]),
+  '',
+];
+const first = { character: 'Pixel Guy' };
 
 async function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-import-test-'));
@@ -24,14 +33,14 @@ async function fixture(t) {
   image.setPixelColor(0xffcbd7ff, 2, 0);
   const png = path.join(root, 'Run 01.png');
   await image.write(png);
-  const run = (script, options) => spawnSync(process.execPath, [
+  const run = (script, options, answers = []) => spawnSync(process.execPath, [
     path.join(repo, 'bin', script), ...options,
-  ], { cwd: root, encoding: 'utf8', timeout: 15000 });
+  ], { cwd: root, encoding: 'utf8', timeout: 15000, input: answers.map((a) => `${a}\n`).join('') });
   const character = path.join(root, 'public/patterns/test-system/test-game/pixel-guy');
   const palette = path.join(root, 'raw/test-system/test-game/pixel-guy/colormap.json');
   return {
     root, png, character, palette, run,
-    import: (...extra) => run('importSprites.js', [png, ...args, ...extra]),
+    import: (extra = [], answers = answer(first)) => run('importSprites.js', [png, ...args, ...extra], answers),
   };
 }
 
@@ -50,8 +59,13 @@ function snapshot(root) {
 
 test('imports through the CLI with correct stitches, indexes, artwork, and catalog', async (t) => {
   const f = await fixture(t);
-  const result = f.import('--game-title', 'Test Game', '--title', 'Running');
+  const result = f.import(['--game-title', 'Test Game'], answer({ ...first, title: 'Running' }));
   assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Image 1 of 1.*Run 01\.png, 3×1 px/);
+  assert.match(result.stdout, /38;2;207;0;83m/, 'shows a terminal preview');
+  assert.match(result.stdout, /Frame name.*\[run-01\]/);
+  assert.match(result.stdout, /Title.*\[Run 01\]/);
+  assert.match(result.stdout, /Pixel Guy \(new\) — no category: run-01 \(Running\)/);
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.deepEqual(pattern, {
     title: 'Running',
@@ -85,35 +99,38 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
 test('dry run validates actual images and leaves project files untouched', async (t) => {
   const f = await fixture(t);
   const before = snapshot(f.root);
-  const result = f.import('--dry-run', '--category', 'Hero');
+  const result = f.import(['--dry-run'], answer({ ...first, category: 'Hero' }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /no project files written/);
   assert.deepEqual(snapshot(f.root), before);
 });
 
-test('category flag assigns a trimmed game-specific label in the index and catalog', async (t) => {
+test('category answer assigns a trimmed game-specific label in the index and catalog', async (t) => {
   const f = await fixture(t);
-  const result = f.import('--category', ' World Map & Land ');
+  const result = f.import([], answer({ ...first, category: ' World Map & Land ' }));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'World Map & Land');
   assert.equal(read(path.join(f.root, 'public/catalog.json'))
     .systems[0].games[0].characters[0].category, 'World Map & Land');
 });
 
-test('category flag updates an existing character during batch imports but not dry runs', async (t) => {
+test('category answer updates an existing character during batch imports but not dry runs', async (t) => {
   const f = await fixture(t);
-  assert.equal(f.import('--category', 'Hero').status, 0);
+  assert.equal(f.import([], answer({ ...first, category: 'Hero' })).status, 0);
   const images = ['Jump.png', 'Celebrate.png'].map((name) => {
     const file = path.join(f.root, name);
     fs.copyFileSync(f.png, file);
     return file;
   });
-  const options = [...images, ...args, '--category', 'Misc'];
+  const options = [...images, ...args];
+  const answers = answer({ ...first, category: 'Misc' }, {});
   const before = snapshot(f.root);
-  let result = f.run('importSprites.js', [...options, '--dry-run']);
+  let result = f.run('importSprites.js', [...options, '--dry-run'], answers);
   assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Category.*\[Hero\]/);
+  assert.match(result.stdout, /Category.*\[Misc\]/);
   assert.deepEqual(snapshot(f.root), before);
-  result = f.run('importSprites.js', options);
+  result = f.run('importSprites.js', options, answers);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, '../index.json')).items[0].category, 'Misc');
   const character = read(path.join(f.root, 'public/catalog.json')).systems[0].games[0].characters[0];
@@ -121,15 +138,17 @@ test('category flag updates an existing character during batch imports but not d
   assert.equal(character.variants.length, 3);
 });
 
-test('empty or missing category labels fail without changing files', async (t) => {
+test('blank category answers leave new characters unassigned and keep existing categories', async (t) => {
   const f = await fixture(t);
-  for (const options of [['--category', ''], ['--category', '   '], ['--category']]) {
-    const before = snapshot(f.root);
-    const result = f.import(...options);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /category/);
-    assert.deepEqual(snapshot(f.root), before);
-  }
+  const gameIndex = path.join(f.character, '../index.json');
+  let result = f.import([], answer({ ...first, category: '   ' }));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(Object.hasOwn(read(gameIndex).items[0], 'category'), false);
+  assert.equal(f.import([], answer({ ...first, replace: true, category: 'Hero' })).status, 0);
+  result = f.import([], answer({ ...first, replace: true }));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Category.*\[Hero\]/);
+  assert.equal(read(gameIndex).items[0].category, 'Hero');
 });
 
 test('batch and later imports reuse symbols and preserve existing artwork and metadata', async (t) => {
@@ -137,7 +156,7 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   const second = path.join(f.root, 'Jump.png');
   const image = new Jimp({ width: 1, height: 1, color: 0xffcbd7ff });
   await image.write(second);
-  let result = f.run('importSprites.js', [f.png, second, ...args]);
+  let result = f.run('importSprites.js', [f.png, second, ...args], answer(first, {}));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, 'jump.json')).pattern[1][1], '=');
   const gameIndex = path.join(f.character, '../index.json');
@@ -150,7 +169,7 @@ test('batch and later imports reuse symbols and preserve existing artwork and me
   const third = path.join(f.root, 'Celebrate.png');
   image.setPixelColor(0x000000ff, 0, 0);
   await image.write(third);
-  result = f.run('importSprites.js', [third, ...args]);
+  result = f.run('importSprites.js', [third, ...args], answer(first));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, 'celebrate.json')).pattern[1][1], '★');
   assert.deepEqual(read(path.join(f.character, 'index.json')).patterns,
@@ -178,8 +197,9 @@ test('re-imports replace patterns without duplicating the index entry or losing 
   const preview = path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg');
   const originalPreview = fs.readFileSync(preview, 'utf8');
   await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(f.png);
-  const result = f.import('--title', 'Updated Run');
+  const result = f.import([], answer({ ...first, replace: true, title: 'Updated Run' }));
   assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Pixel Guy already has run-01\. Replace it\?/);
 
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.equal(pattern.title, 'Updated Run');
@@ -197,7 +217,7 @@ test('custom palettes retain chosen symbols and DMC assignments', async (t) => {
   const f = await fixture(t);
   const palette = path.join(f.root, 'colors.json');
   write(palette, { cf0053: { color: { id: '310' }, symbol: '@' } });
-  const result = f.import('--colorMap', palette);
+  const result = f.import(['--colorMap', palette]);
   assert.equal(result.status, 0, result.stderr);
   const pattern = read(path.join(f.character, 'run-01.json'));
   assert.equal(pattern.pattern[1][1], '@');
@@ -242,7 +262,7 @@ test('conversion errors, empty sprites, and symbol exhaustion never leave output
     [bad, /Import failed/], [blank, /no visible pixels/], [many, /Symbol limit/],
   ]) {
     const before = snapshot(f.root);
-    const result = f.run('importSprites.js', [f.png, file, ...args]);
+    const result = f.run('importSprites.js', [f.png, file, ...args], answer(first, {}));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, message);
     assert.deepEqual(snapshot(f.root), before);
@@ -293,10 +313,10 @@ test('later imports extend a full legacy palette without changing saved assignme
   await new Jimp({ width: 1, height: 1, color: 0x0f0000ff }).write(next);
   const options = [next, ...args];
   const before = snapshot(f.root);
-  result = f.run('importSprites.js', [...options, '--dry-run']);
+  result = f.run('importSprites.js', [...options, '--dry-run'], answer(first));
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(snapshot(f.root), before);
-  result = f.run('importSprites.js', options);
+  result = f.run('importSprites.js', options, answer(first));
   assert.equal(result.status, 0, result.stderr);
   const palette = read(f.palette);
   for (const [hex, entry] of Object.entries(originalPalette)) assert.deepEqual(palette[hex], entry);
@@ -305,7 +325,7 @@ test('later imports extend a full legacy palette without changing saved assignme
   assert.equal(fs.readFileSync(path.join(f.character, 'run-01.json'), 'utf8'), originalPattern);
   const later = path.join(f.root, 'later.png');
   fs.copyFileSync(next, later);
-  result = f.run('importSprites.js', [later, ...args]);
+  result = f.run('importSprites.js', [later, ...args], answer(first));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(path.join(f.character, 'later.json')).pattern[1][1], 'A');
   assert.deepEqual(read(f.palette), palette);
@@ -319,7 +339,7 @@ test('new assignments skip alphanumeric symbols already reserved by custom palet
     `${i.toString(16).padStart(2, '0')}0000`, { color: { id: '310' }, symbol },
   ]));
   write(palette, saved);
-  const result = f.import('--colorMap', palette);
+  const result = f.import(['--colorMap', palette]);
   assert.equal(result.status, 0, result.stderr);
   const updated = read(palette);
   for (const [hex, entry] of Object.entries(saved)) assert.deepEqual(updated[hex], entry);
@@ -336,13 +356,13 @@ test('malformed palettes and unknown DMC codes are rejected without writes', asy
   ]) {
     write(palette, value);
     const before = snapshot(f.root);
-    const result = f.import('--colorMap', palette);
+    const result = f.import(['--colorMap', palette]);
     assert.notEqual(result.status, 0);
     assert.deepEqual(snapshot(f.root), before);
   }
 });
 
-test('invalid inputs, duplicate names, and conflicting symbols fail without writes', async (t) => {
+test('invalid inputs and conflicting symbols fail without writes', async (t) => {
   const f = await fixture(t);
   const palette = path.join(f.root, 'colors.json');
   write(palette, {
@@ -351,12 +371,12 @@ test('invalid inputs, duplicate names, and conflicting symbols fail without writ
   });
   for (const [options, message] of [
     [[f.png, ...args, '--system', '../escape'], /slug/],
-    [[f.png, f.png, ...args], /duplicate/],
     [[f.png, ...args, '--colorMap', palette], /multiple DMC/],
-    [[f.png, f.png, ...args, '--title', 'One'], /once per image/],
+    [[f.png, ...args, '--character', 'pixel-guy'], /Unknown argument/],
+    [[path.join(f.root, 'missing.png'), ...args], /not found/],
   ]) {
     const before = snapshot(f.root);
-    const result = f.run('importSprites.js', options);
+    const result = f.run('importSprites.js', options, answer(first));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, message);
     assert.deepEqual(snapshot(f.root), before);
@@ -370,7 +390,7 @@ test('refuses to extend an existing character without its palette', async (t) =>
   const next = path.join(f.root, 'next.png');
   fs.copyFileSync(f.png, next);
   const before = snapshot(f.root);
-  const result = f.run('importSprites.js', [next, ...args]);
+  const result = f.run('importSprites.js', [next, ...args], answer(first));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /no saved palette/);
   assert.deepEqual(snapshot(f.root), before);
@@ -442,7 +462,7 @@ test('game overrides set new colors and warn when a saved palette disagrees', as
   assert.equal(read(path.join(f.character, 'run-01.json')).colorMap.$, '310');
 
   write(overrides, { cf0053: '150' });
-  result = f.import();
+  result = f.import([], answer({ ...first, replace: true }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /#cf0053: saved palette uses DMC 310, but overrides say 150/);
   assert.equal(read(f.palette).cf0053.color.id, '310');
@@ -458,15 +478,55 @@ test('invalid or missing override files fail without writes', async (t) => {
   ]) {
     write(overrides, value);
     const before = snapshot(f.root);
-    const result = f.import('--overrides', overrides);
+    const result = f.import(['--overrides', overrides]);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, message);
     assert.deepEqual(snapshot(f.root), before);
   }
   fs.rmSync(overrides);
-  const result = f.import('--overrides', overrides);
+  const result = f.import(['--overrides', overrides]);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Overrides file not found/);
+});
+
+test('one run can import images into several characters', async (t) => {
+  const f = await fixture(t);
+  const blob = path.join(f.root, 'blob-walk.png');
+  await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(blob);
+  const result = f.run('importSprites.js', [f.png, blob, ...args],
+    answer({ ...first, category: 'Hero' }, { character: 'Blob', category: 'Enemies' }));
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /Character.*\[Pixel Guy\]/);
+  assert.match(result.stdout, /Title.*\[Walk\]/);
+  const items = read(path.join(f.character, '../index.json')).items;
+  assert.deepEqual(items.map((i) => [i.title, i.category]), [['Pixel Guy', 'Hero'], ['Blob', 'Enemies']]);
+  assert.deepEqual(read(path.join(f.character, '../blob/index.json')).patterns, ['blob-walk.json']);
+  assert.match(result.stdout, /Imported: Pixel Guy, Blob\./);
+});
+
+test('names already used in the batch are asked again, and existing characters match by title', async (t) => {
+  const f = await fixture(t);
+  const result = f.run('importSprites.js', [f.png, f.png, ...args],
+    [...answer(first).slice(0, -1), 'pixel guy', 'run-01', '', '', '', '']);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /run-01 is already used for another frame of Pixel Guy/);
+  assert.match(result.stdout, /Frame name.*\[run-02\]/);
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, ['run-01.json', 'run-02.json']);
+});
+
+test('skipped images, declined imports, and unanswered prompts write nothing', async (t) => {
+  const f = await fixture(t);
+  const before = snapshot(f.root);
+  for (const [answers, status, message] of [
+    [['-'], 0, /Every frame was skipped/],
+    [[...answer(first).slice(0, -1), 'n'], 0, /Cancelled/],
+    [answer(first).slice(0, 2), 1, /Input ended/],
+  ]) {
+    const result = f.import([], answers);
+    assert.equal(result.status, status, result.stderr + result.stdout);
+    assert.match(result.stdout + result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
 });
 
 test('legacy converters accept overrides and keep warnings out of stdout', async (t) => {
