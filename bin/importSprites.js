@@ -7,6 +7,7 @@ import yargs from 'yargs/yargs';
 import { processImage } from './lib/processImage.js';
 import { readOverrides } from './lib/colors.js';
 import { writeCatalog } from './lib/catalog.js';
+import { shouldMinify } from './lib/minifyJson.js';
 
 const argv = yargs(hideBin(process.argv))
   .scriptName('importSprites')
@@ -27,7 +28,7 @@ const argv = yargs(hideBin(process.argv))
   .help()
   .parseSync();
 
-const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+const pretty = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const displayTitle = (slug) => slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -55,6 +56,8 @@ async function main() {
     throw new Error(`Overrides file not found: ${argv.overrides}`);
   }
   const overrides = fs.existsSync(overridesFile) ? readOverrides(overridesFile) : {};
+  // Matches the pre-commit hook's output so rewriting an unchanged file leaves it unchanged.
+  const json = (file, value) => (shouldMinify(file, root) ? JSON.stringify(value) : pretty(value));
   const pending = new Map();
   const plan = (file, contents) => {
     if (pending.has(file)) throw new Error(`Conflicting output paths: ${file}`);
@@ -113,7 +116,7 @@ async function main() {
     if (!pattern.pattern.some((row) => row.some(Boolean))) {
       throw new Error(`Sprite contains no visible pixels: ${variant.file}`);
     }
-    plan(variant.output, json(pattern));
+    plan(variant.output, json(variant.output, pattern));
     const patternFile = `${variant.slug}.json`;
     if (!indexes[3].patterns.includes(patternFile)) indexes[3].patterns.push(patternFile);
   }
@@ -143,10 +146,10 @@ async function main() {
     fs.rmSync(staging, { recursive: true, force: true });
   }
   indexPaths.forEach((file, i) => {
-    const contents = json(indexes[i]);
+    const contents = json(file, indexes[i]);
     if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== contents) plan(file, contents);
   });
-  plan(paletteFile, json(palette));
+  plan(paletteFile, json(paletteFile, palette));
   const catalogFile = path.join(publicDir, 'catalog.json');
   if (pending.has(catalogFile)) throw new Error('Palette path conflicts with the catalog');
   for (const file of pending.keys()) {

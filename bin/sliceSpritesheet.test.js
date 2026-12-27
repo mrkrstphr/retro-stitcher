@@ -205,6 +205,19 @@ test('+ joins the frame with the nearest unanswered piece before naming it', asy
   assert.deepEqual([source.bitmap.width, source.bitmap.height], [5, 2]);
   assert.equal(source.getPixelColor(4, 1) >>> 0, RED);
 });
+test('pattern JSON is written minified, like the pre-commit hook leaves it', async (t) => {
+  const f = await fixture(t);
+  assert.equal(f.run(answers).status, 0);
+  const patterns = path.join(f.root, 'public/patterns');
+  const files = Object.keys(snapshot(patterns)).filter((file) => file.endsWith('.json'));
+  assert.ok(files.length >= 6);
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(patterns, file), 'utf8');
+    assert.equal(text, JSON.stringify(JSON.parse(text)), file);
+  }
+  assert.match(fs.readFileSync(path.join(f.raw, 'pixel-guy/colormap.json'), 'utf8'), /\n  "/);
+});
+
 test('dry runs, declined imports, and unanswered frames write nothing', async (t) => {
   const f = await fixture(t);
   const before = snapshot(f.root);

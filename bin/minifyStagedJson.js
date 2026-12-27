@@ -5,15 +5,16 @@
 // when it matched the staged content, so unstaged edits are never lost.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { MINIFIED_DIR, minifyJson, shouldMinify } from './lib/minifyJson.js';
 
 const git = (args, input) =>
   execFileSync('git', args, { input, encoding: 'utf8', maxBuffer: 1 << 30 });
 
 const staged = git([
-  'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', 'public/patterns',
+  'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', MINIFIED_DIR,
 ])
   .split('\0')
-  .filter((p) => p.endsWith('.json'));
+  .filter((p) => shouldMinify(p));
 
 let changed = 0;
 let failed = false;
@@ -23,7 +24,7 @@ for (const path of staged) {
   const original = git(['show', `:${path}`]);
   let minified;
   try {
-    minified = JSON.stringify(JSON.parse(original));
+    minified = minifyJson(original);
   } catch (err) {
     console.error(`minify-json: invalid JSON in ${path}: ${err.message}`);
     failed = true;
@@ -41,4 +42,4 @@ for (const path of staged) {
 }
 
 if (failed) process.exit(1);
-if (changed) console.log(`minify-json: minified ${changed} staged file(s) in public/patterns`);
+if (changed) console.log(`minify-json: minified ${changed} staged file(s) in ${MINIFIED_DIR}`);
