@@ -23,7 +23,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="z-30 sm:sticky sm:top-0 border-b-2 border-ink/10 bg-paper/90 backdrop-blur dark:border-white/10 dark:bg-slate-950/85 print:hidden">
+      <header className="z-30 sm:sticky sm:top-0 bg-paper/90 shadow-md shadow-ink/10 backdrop-blur dark:bg-slate-950/85 dark:shadow-black/40 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
           <Link to="/" className="shrink-0" aria-label="RetroStitcher home">
             <RespImage
