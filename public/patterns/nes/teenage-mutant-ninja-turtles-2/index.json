@@ -1,0 +1,27 @@
+{
+  "title": "Teenage Mutant Ninja Turtles 2: The Arcade Game",
+  "items": [
+    {
+      "title": "Donatello",
+      "file": "donatello/index.json",
+      "category": "Turtles"
+    },
+    {
+      "title": "Rocksteady",
+      "file": "rocksteady/index.json",
+      "category": "Bosses"
+    },
+    { "title": "Bebop", "file": "bebop/index.json", "category": "Bosses" },
+    {
+      "title": "Leonardo",
+      "file": "leonardo/index.json",
+      "category": "Turtles"
+    },
+    { "title": "Raphael", "file": "raphael/index.json", "category": "Turtles" },
+    {
+      "title": "Michelangelo",
+      "file": "michelangelo/index.json",
+      "category": "Turtles"
+    }
+  ]
+}
