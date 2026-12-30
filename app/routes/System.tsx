@@ -14,6 +14,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export default function SystemPage({ loaderData: { system } }: Route.ComponentProps) {
   const characters = systemCharacters(system);
+  const games = [...system.games].sort((a, b) => a.title.localeCompare(b.title));
 
   return (
     <>
@@ -32,7 +33,7 @@ export default function SystemPage({ loaderData: { system } }: Route.ComponentPr
       </header>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {system.games.map((game) => (
+        {games.map((game) => (
           <CollectionCard
             key={game.id}
             to={gameUrl(system.id, game.id)}
