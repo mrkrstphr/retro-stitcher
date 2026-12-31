@@ -6,8 +6,9 @@ sprites, slicing sprite sheets, testing, and organizing the catalog.
 ## Importing Sprites
 
 Run commands from the repository root. Start with one native-resolution PNG per
-pose or frame, with a transparent background. Each visible pixel becomes one
-stitch; conversion adds a one-cell blank border.
+pose or frame. Each visible pixel becomes one stitch; conversion adds a one-cell
+blank border. Before previewing and importing, the command trims empty padding
+and keeps all disconnected parts of the image together in one frame.
 
 Import one or more images:
 
@@ -24,7 +25,9 @@ npm run import:sprites -- \
 For each image it draws a preview in the terminal and asks the same questions
 as [the slicer](#slicing-sprite-sheets): **Character** (type `-` to skip the
 image), **Frame name**, **Title**, and **Category**. The frame name defaults to
-the image's filename as a slug (`Run 01.png` suggests `run-01`), and the title
+the image's filename as a slug (`Run 01.png` suggests `run-01`). If that name is
+already used, the default advances to the next available name in its series
+(`run-02`, or `idle-2` after `idle`). The title
 defaults to that name in title case without the character prefix. Images can
 go to different characters in one run. After a summary and confirmation, it
 imports each character. Nothing is written until you confirm, Ctrl+C cancels,
@@ -52,9 +55,15 @@ The category answer sets or updates the character's category in the game
 index. Labels are specific to each game, may contain spaces, and are trimmed.
 Leaving it blank keeps an existing category and leaves new characters
 unassigned.
-Source images stay at their original paths; the importer does not crop, resize,
-split sprite sheets, remove backgrounds, or copy source files (see
-[Slicing Sprite Sheets](#slicing-sprite-sheets) for that).
+By default, only fully transparent pixels are empty. Use `--background auto` to
+treat an opaque top-left pixel as background, or pass one or more colors with
+`--background "#0060b8,#5fcde4"`, as with the slicer. Background pixels inside
+the trimmed bounds become transparent too. Keep `auto` opt-in when artwork touches
+the top-left corner, since that pixel's color will otherwise be removed.
+
+Source images stay unchanged at their original paths; the importer does not resize,
+split sprite sheets, or copy source files (see
+[Slicing Sprite Sheets](#slicing-sprite-sheets) to split a sheet).
 
 Use `--colorMap path/to/colors.json` to reuse an existing palette, including
 manually chosen DMC colors. This file is extended with any new source colors.

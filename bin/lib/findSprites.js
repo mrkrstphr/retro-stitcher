@@ -133,6 +133,12 @@ export function findSprites(image, { gap = -1, background = 'auto' } = {}) {
   });
 }
 
+/** Trims a standalone image to all foreground pixels, keeping disconnected parts together. */
+export function trimSprite(image, { background = 'transparent' } = {}) {
+  const [sprite] = findSprites(image, { gap: Infinity, background });
+  return sprite && cropSprite(image, sprite);
+}
+
 /** Combines two sprites into one covering both bounding boxes. */
 export function mergeSprites(a, b) {
   const x = Math.min(a.x, b.x);

@@ -28,6 +28,15 @@ function nextInSeries(name, used, start) {
   return next();
 }
 
+function nextPreferredName(name, used) {
+  if (!used.has(name)) return name;
+  const numbered = nextInSeries(name, used);
+  if (numbered) return numbered;
+  let number = 2;
+  while (used.has(`${name}-${number}`)) number++;
+  return `${name}-${number}`;
+}
+
 // Suggests a frame name from the last one used for this character, or failing that from the
 // previous frame with its character prefix swapped (blooper-castle-2 -> bullet-bill-castle-1).
 export function suggestName(slug, last, previous, used) {
@@ -146,11 +155,8 @@ export function createFrameNamer({ gameDir, ask }) {
         ...character.frames.map((frame) => frame.name),
       ]);
       const suggested =
-        preferredName &&
-        SLUG.test(preferredName) &&
-        preferredName !== 'index' &&
-        !taken(preferredName)
-          ? preferredName
+        preferredName && SLUG.test(preferredName) && preferredName !== 'index'
+          ? nextPreferredName(preferredName, used)
           : suggestName(slug, character.last, previousFrame, used);
       let name;
       for (;;) {

@@ -1,8 +1,10 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { Jimp } from 'jimp';
 import { hideBin } from 'yargs/helpers';
 import yargs from 'yargs/yargs';
+import { trimSprite } from './lib/findSprites.js';
 import { importCharacter } from './lib/importCharacter.js';
 import {
   InputEnded,
@@ -24,6 +26,12 @@ const argv = yargs(hideBin(process.argv))
   .option('game', { type: 'string', demandOption: true })
   .option('system-title', { type: 'string', describe: 'Display title for a new system' })
   .option('game-title', { type: 'string', describe: 'Display title for a new game' })
+  .option('background', {
+    type: 'string',
+    default: 'transparent',
+    describe:
+      'Colors to trim: transparent, auto (top-left pixel), or comma-separated hex colors like "#0060b8,#5fcde4"',
+  })
   .option('colorMap', { type: 'string', describe: 'Shared palette to load and extend' })
   .option('overrides', {
     type: 'string',
@@ -57,7 +65,11 @@ async function main() {
     return file;
   });
   const images = [];
-  for (const file of files) images.push(await Jimp.read(file));
+  for (const file of files) {
+    const image = trimSprite(await Jimp.read(file), { background: argv.background });
+    if (!image) throw new Error(`Sprite contains no visible pixels: ${file}`);
+    images.push(image);
+  }
 
   console.log(
     dim('Press Enter to accept the [default]. At the character prompt, type - to skip an image.'),
@@ -97,7 +109,7 @@ async function main() {
         console.log(dim('Skipped.'));
         continue;
       }
-      await namer.nameFrame(slug, typed, file, slugify(path.basename(file, path.extname(file))));
+      await namer.nameFrame(slug, typed, image, slugify(path.basename(file, path.extname(file))));
     }
     if (!(await namer.confirm({ dryRun: argv.dryRun }))) return;
   } finally {
@@ -108,26 +120,37 @@ async function main() {
   for (const [slug, character] of namer.characters) {
     if (!character.frames.length) continue;
     console.log(`\n${bold(`Importing ${character.title}`)}`);
+    const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-stitcher-import-'));
     try {
-      await importCharacter({
-        root,
-        system,
-        game,
-        character: slug,
-        frames: character.frames.map(({ source, name, title }) => ({ file: source, name, title })),
-        systemTitle: argv.systemTitle,
-        gameTitle: argv.gameTitle,
-        characterTitle: character.title,
-        category: character.category || undefined,
-        colorMap: argv.colorMap,
-        overrides: argv.overrides,
-        dryRun: argv.dryRun,
-      });
-    } catch (error) {
-      const finished = done.length ? ` Already imported: ${done.join(', ')}.` : '';
-      throw new Error(`${character.title}: ${error.message}${finished}`);
+      const frames = [];
+      for (const frame of character.frames) {
+        const file = path.join(staging, `${frame.name}.png`);
+        await frame.source.write(file);
+        frames.push({ file, name: frame.name, title: frame.title });
+      }
+      try {
+        await importCharacter({
+          root,
+          system,
+          game,
+          character: slug,
+          frames,
+          systemTitle: argv.systemTitle,
+          gameTitle: argv.gameTitle,
+          characterTitle: character.title,
+          category: character.category || undefined,
+          colorMap: argv.colorMap,
+          overrides: argv.overrides,
+          dryRun: argv.dryRun,
+        });
+      } catch (error) {
+        const finished = done.length ? ` Already imported: ${done.join(', ')}.` : '';
+        throw new Error(`${character.title}: ${error.message}${finished}`);
+      }
+      done.push(character.title);
+    } finally {
+      fs.rmSync(staging, { recursive: true, force: true });
     }
-    done.push(character.title);
   }
   console.log(`\n${argv.dryRun ? 'Dry run finished' : 'Imported'}: ${done.join(', ')}.`);
 }

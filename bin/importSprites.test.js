@@ -117,6 +117,45 @@ test('imports through the CLI with correct stitches, indexes, artwork, and catal
   assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
 });
 
+test('trims transparent padding and keeps disconnected parts in one frame', async () => {
+  const f = await fixture();
+  const image = new Jimp({ width: 7, height: 6, color: 0 });
+  image.setPixelColor(0xcf0053ff, 2, 1);
+  image.setPixelColor(0xffcbd7ff, 4, 3);
+  await image.write(f.png);
+  const result = f.import();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Run 01\.png, 3×3 px/);
+  assert.deepEqual(read(path.join(f.character, 'run-01.json')).pattern, [
+    ['', '', '', '', ''],
+    ['', '$', '', '', ''],
+    ['', '', '', '', ''],
+    ['', '', '', '=', ''],
+    ['', '', '', '', ''],
+  ]);
+  const original = await Jimp.read(f.png);
+  assert.deepEqual([original.bitmap.width, original.bitmap.height], [7, 6]);
+});
+
+test('--background auto removes a solid background like the sheet slicer', async () => {
+  const f = await fixture();
+  const image = new Jimp({ width: 6, height: 5, color: 0x00ff00ff });
+  image.setPixelColor(0xcf0053ff, 2, 1);
+  image.setPixelColor(0xffcbd7ff, 3, 3);
+  await image.write(f.png);
+  const result = f.import(['--background', 'auto']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Run 01\.png, 2×3 px/);
+  assert.deepEqual(read(path.join(f.character, 'run-01.json')).pattern, [
+    ['', '', '', ''],
+    ['', '$', '', ''],
+    ['', '', '', ''],
+    ['', '', '=', ''],
+    ['', '', '', ''],
+  ]);
+  assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
+});
+
 test('dry run validates actual images and leaves project files untouched', async () => {
   const f = await fixture();
   const before = snapshot(f.root);
@@ -168,8 +207,11 @@ test('blank category answers leave new characters unassigned and keep existing c
   let result = f.import([], answer({ ...first, category: '   ' }));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(Object.hasOwn(read(gameIndex).items[0], 'category'), false);
-  assert.equal(f.import([], answer({ ...first, replace: true, category: 'Hero' })).status, 0);
-  result = f.import([], answer({ ...first, replace: true }));
+  assert.equal(
+    f.import([], answer({ ...first, name: 'run-01', replace: true, category: 'Hero' })).status,
+    0,
+  );
+  result = f.import([], answer({ ...first, name: 'run-01', replace: true }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Category.*\[Hero\]/);
   assert.equal(read(gameIndex).items[0].category, 'Hero');
@@ -226,7 +268,10 @@ test('re-imports replace patterns without duplicating the index entry or losing 
   const preview = path.join(f.root, 'public/previews/test-system/test-game/pixel-guy.svg');
   const originalPreview = fs.readFileSync(preview, 'utf8');
   await new Jimp({ width: 1, height: 1, color: 0x000000ff }).write(f.png);
-  const result = f.import([], answer({ ...first, replace: true, title: 'Updated Run' }));
+  const result = f.import(
+    [],
+    answer({ ...first, name: 'run-01', replace: true, title: 'Updated Run' }),
+  );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Pixel Guy already has run-01\. Replace it\?/);
 
@@ -526,7 +571,7 @@ test('game overrides set new colors and warn when a saved palette disagrees', as
   assert.equal(read(path.join(f.character, 'run-01.json')).colorMap.$, '310');
 
   write(overrides, { cf0053: '150' });
-  result = f.import([], answer({ ...first, replace: true }));
+  result = f.import([], answer({ ...first, name: 'run-01', replace: true }));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /#cf0053: saved palette uses DMC 310, but overrides say 150/);
   assert.equal(read(f.palette).cf0053.color.id, '310');
@@ -575,6 +620,39 @@ test('one run can import images into several characters', async () => {
   );
   assert.deepEqual(read(path.join(f.character, '../blob/index.json')).patterns, ['blob-walk.json']);
   assert.match(result.stdout, /Imported: Pixel Guy, Blob\./);
+});
+
+test('later imports advance filename-based frame names instead of prompting to replace', async () => {
+  const f = await fixture();
+  assert.equal(f.import().status, 0);
+  const second = f.import();
+  assert.equal(second.status, 0, second.stderr + second.stdout);
+  assert.match(second.stdout, /Frame name.*\[run-02\]/);
+  assert.doesNotMatch(second.stdout, /Replace it\?/);
+  const third = f.import();
+  assert.equal(third.status, 0, third.stderr + third.stdout);
+  assert.match(third.stdout, /Frame name.*\[run-03\]/);
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, [
+    'run-01.json',
+    'run-02.json',
+    'run-03.json',
+  ]);
+});
+
+test('unnumbered filename defaults advance with a numeric suffix', async () => {
+  const f = await fixture();
+  const idle = path.join(f.root, 'Idle.png');
+  fs.copyFileSync(f.png, idle);
+  const run = () => f.run('importSprites.js', [idle, ...args], answer(first));
+  assert.equal(run().status, 0);
+  const result = run();
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /Frame name.*\[idle-2\]/);
+  assert.doesNotMatch(result.stdout, /Replace it\?/);
+  assert.deepEqual(read(path.join(f.character, 'index.json')).patterns, [
+    'idle.json',
+    'idle-2.json',
+  ]);
 });
 
 test('names already used in the batch are asked again, and existing characters match by title', async () => {
