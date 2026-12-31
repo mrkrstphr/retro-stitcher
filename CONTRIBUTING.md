@@ -5,8 +5,8 @@ sprites, slicing sprite sheets, testing, and organizing the catalog.
 
 ## Importing Sprites
 
-Run commands from the repository root. Start with one native-resolution PNG per
-pose or frame. Each visible pixel becomes one stitch; conversion adds a one-cell
+Run commands from the repository root. Start with one native-resolution PNG or
+GIF per pose or frame (only the first frame of an animated GIF is used). Each visible pixel becomes one stitch; conversion adds a one-cell
 blank border. Before previewing and importing, the command trims empty padding
 and keeps all disconnected parts of the image together in one frame.
 
@@ -35,7 +35,7 @@ and answers can be piped in, one per line.
 
 Remove `--dry-run` to write the import. For each character, the command:
 
-- Converts each PNG to `public/patterns/<system>/<game>/<character>/<frame name>.json`.
+- Converts each image to `public/patterns/<system>/<game>/<character>/<frame name>.json`.
 - Loads and extends `raw/<system>/<game>/<character>/colormap.json`, creating it
   for a new character. New colors map to DMC threads as described in
   [Thread matching](#thread-matching); the saved palette keeps symbols and

@@ -156,6 +156,25 @@ test('--background auto removes a solid background like the sheet slicer', async
   assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
 });
 
+test('imports a GIF with transparency like a PNG', async () => {
+  const f = await fixture();
+  const gif = path.join(f.root, 'Run 01.gif');
+  // The fixture sprite as raw bytes: Jimp's GIF encoder quantizes, which shifts the colors.
+  fs.writeFileSync(
+    gif,
+    Buffer.from('R0lGODlhAwABAIEAAAAAAM8AU//L1xI0ViH5BAEAAAAALAAAAAADAAEAAAICDFQAOw==', 'base64'),
+  );
+  const result = f.run('importSprites.js', [gif, ...args], answer(first));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Run 01\.gif, 3×1 px/);
+  assert.deepEqual(read(path.join(f.character, 'run-01.json')).pattern, [
+    ['', '', '', '', ''],
+    ['', '$', '', '=', ''],
+    ['', '', '', '', ''],
+  ]);
+  assert.deepEqual(Object.keys(read(f.palette)).sort(), ['cf0053', 'ffcbd7']);
+});
+
 test('dry run validates actual images and leaves project files untouched', async () => {
   const f = await fixture();
   const before = snapshot(f.root);

@@ -60,7 +60,8 @@ async function main() {
   }
   const files = argv._.map((input) => {
     const file = path.resolve(String(input));
-    if (path.extname(file).toLowerCase() !== '.png') throw new Error(`Expected a PNG: ${input}`);
+    if (!['.png', '.gif'].includes(path.extname(file).toLowerCase()))
+      throw new Error(`Expected a PNG or GIF: ${input}`);
     if (!fs.existsSync(file)) throw new Error(`Image not found: ${input}`);
     return file;
   });
