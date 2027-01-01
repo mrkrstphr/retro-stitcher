@@ -121,7 +121,7 @@ export default function HomePage() {
                 systemId={system.id}
                 title={system.title}
                 subtitle={`${system.games.length} ${system.games.length === 1 ? 'game' : 'games'} · ${chars.length} elements · ${countPatterns(chars)} patterns`}
-                previews={chars.map((c) => c.preview)}
+                previews={featured({ systems: [system] }, 4).map((c) => c.preview)}
               />
             );
           })}
