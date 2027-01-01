@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useId, useState } from 'react';
 import { data, Link, useSearchParams, type ShouldRevalidateFunctionArgs } from 'react-router';
 import Breadcrumbs from '~/components/Breadcrumbs';
 import { BrowserTitle } from '~/components/BrowserTitle';
 import ColorDisclaimer from '~/components/ColorDisclaimer';
-import PatternThumb from '~/components/PatternThumb';
+import PatternVariations from '~/components/PatternVariations';
 import PatternWorkspace from '~/components/PatternWorkspace';
 import SystemBadge from '~/components/SystemBadge';
 import { findCharacter, gameUrl, systemUrl } from '~/catalog';
@@ -33,7 +33,17 @@ export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFuncti
 }
 
 export default function PatternPage({ loaderData }: Route.ComponentProps) {
+  const { system, game, character } = loaderData;
+  return (
+    <CharacterPatterns key={`${system.id}/${game.id}/${character.id}`} loaderData={loaderData} />
+  );
+}
+
+function CharacterPatterns({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
   const { system, game, character, patterns } = loaderData;
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const listId = useId();
   const colors = useColors();
   const [params] = useSearchParams();
   const found = character.variants.findIndex((v) => v.slug === params.get('v'));
@@ -41,11 +51,6 @@ export default function PatternPage({ loaderData }: Route.ComponentProps) {
   const variant = character.variants[index];
   const prev = character.variants[index - 1];
   const next = character.variants[index + 1];
-  const activeRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [index]);
 
   return (
     <>
@@ -93,36 +98,50 @@ export default function PatternPage({ loaderData }: Route.ComponentProps) {
             >
               Next →
             </Link>
+            {(expanded || overflowing) && (
+              <button
+                type="button"
+                className="btn px-2"
+                aria-label={expanded ? 'Show list view' : 'Show grid view'}
+                title={expanded ? 'Show list view' : 'Show grid view'}
+                aria-expanded={expanded}
+                aria-controls={listId}
+                onClick={() => setExpanded(!expanded)}
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="size-5"
+                >
+                  {expanded ? (
+                    <path d="M2 4h16M2 10h16M2 16h16" />
+                  ) : (
+                    <>
+                      <rect x="2" y="2" width="6" height="6" rx="1" />
+                      <rect x="12" y="2" width="6" height="6" rx="1" />
+                      <rect x="2" y="12" width="6" height="6" rx="1" />
+                      <rect x="12" y="12" width="6" height="6" rx="1" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            )}
           </div>
         )}
       </header>
 
-      {character.variants.length > 1 && (
-        <nav aria-label="Pattern variations" className="mb-6 print:hidden">
-          <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-3">
-            {character.variants.map((v, i) => (
-              <li key={v.slug} className="shrink-0">
-                <Link
-                  ref={i === index ? activeRef : undefined}
-                  to={`?v=${v.slug}`}
-                  replace
-                  preventScrollReset
-                  aria-current={i === index ? 'page' : undefined}
-                  className={classNames(
-                    'flex w-24 flex-col items-center gap-1.5 rounded-xl border-2 p-2 text-center transition',
-                    i === index
-                      ? 'border-orange-500'
-                      : 'border-transparent hover:border-ink/15 dark:hover:border-white/15',
-                  )}
-                >
-                  <PatternThumb pattern={patterns[i]} colors={colors} className="size-16" />
-                  <span className="line-clamp-2 text-xs leading-tight">{v.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <PatternVariations
+        variants={character.variants}
+        patterns={patterns}
+        colors={colors}
+        index={index}
+        expanded={expanded}
+        onOverflowChange={setOverflowing}
+        listId={listId}
+      />
 
       <PatternWorkspace pattern={patterns[index]} colors={colors} />
 
